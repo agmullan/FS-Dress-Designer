@@ -1,0 +1,3469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skating Dress Designer</title>
+  <style>
+    :root {
+     --bg: #f5f6f8;
+      --panel: #ffffff;
+      --border: #dcdfe4;
+      --text: #1c1e21;
+      --muted: #606770;
+      --accent: #9c3def;
+      --accent-soft: #f3eff8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Canvas on the Left */
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+
+
+
+    canvas {
+      max-width: 100%;
+      max-height: 100%;
+      height: auto;
+      display: block;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+
+    .zoom-btn {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: #f2f4f7;
+    }
+
+    .zoom-label {
+      font-family: monospace;
+      font-size: 0.82rem;
+      min-width: 48px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .zoom-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 520px;
+    }
+
+    .canvas-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 740px;
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      height: 88vh;
+      max-height: 960px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafbfc;
+      border-radius: 10px;
+      border: 1px solid #eceef1;
+      position: relative;
+      touch-action: none;
+    }
+
+    /* Floating Glass Action Bar over Bottom of Canvas */
+    .floating-canvas-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+    }
+
+    .zoom-btn {
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: #f2f4f7;
+    }
+
+    .zoom-label {
+      font-family: monospace;
+      font-size: 0.8rem;
+      min-width: 44px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .btn-download-pill {
+      padding: 5px 13px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-download-pill:hover {
+      opacity: 0.92;
+    }
+
+    .status-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 600px;
+    }
+
+
+    /* Controls Sidebar on the Right */
+    .sidebar {
+      width: 410px;
+      max-width: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: 100vh;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+
+
+
+
+    .control-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .skin-presets {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .skin-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .skin-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .skin-btn.active {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .skin-custom-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border);
+      background: conic-gradient(
+        #ff3b30,
+        #ff9500,
+        #ffcc00,
+        #34c759,
+        #007aff,
+        #af52de,
+        #ff3b30
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: transform 0.12s ease;
+      overflow: hidden;
+        margin-bottom: 0;
+    }
+
+    .skin-custom-dot:hover {
+      transform: scale(1.06);
+    }
+
+    .skin-custom-dot.active {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .skin-custom-dot::after {
+      content: "+";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1c1e21;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .skin-custom-dot input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .skin-hex-badge {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* Horizontal Icon Selector Strip */
+    .icon-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .icon-card {
+      flex: 0 0 80px;
+      background: #fafafa;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-card:hover {
+      border-color: #9aa0a6;
+      background: #f2f4f7;
+    }
+
+    .icon-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .icon-thumb {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 5px;
+      border: 1px solid #eceef1;
+      overflow: hidden;
+    }
+
+    .icon-thumb img.zoom-mesh {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center 22%;
+      transform: scale(1.65);
+      transform-origin: center 22%;
+    }
+
+    .icon-thumb img.zoom-bodice {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center 34%;
+      transform: scale(1.75);
+      transform-origin: center 34%;
+    }
+
+    .icon-thumb img.zoom-skirt {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center 54%;
+      transform: scale(1.85);
+      transform-origin: center 54%;
+    }
+
+    .icon-thumb img.zoom-gloves {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center 52%;
+      transform: scale(1.55);
+      transform-origin: center 52%;
+    }
+
+
+    .icon-thumb img.none-icon {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .icon-thumb svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .icon-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fafafa;
+    }
+
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.18);
+      cursor: pointer;
+      padding: 0;
+    }
+
+     .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 10px;
+      max-width: 195px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-badge.is-none {
+      color: var(--muted);
+      background: #eceef1;
+    }
+
+    .control-group {
+      background: #f8f9fb;
+      border: 1px solid #e6e8ed;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .swatch.active {
+      outline: none;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent);
+      transform: scale(1.08);
+      z-index: 2;
+      position: relative;
+    }
+
+    .stone-swatch.active {
+      outline: none;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent);
+      transform: scale(1.08);
+      z-index: 2;
+      position: relative;
+    }
+
+    .hex-hidden {
+      display: none;
+    }
+
+
+    .selected-color-label {
+      font-size: 0.82rem;
+      margin: 8px 0 6px 0;
+      color: var(--text);
+    }
+
+    .sub-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+    /* Stoning / Rhinestone Controls */
+    /* Recessed Stone Tray & Icon Chips */
+    .stone-tray {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: #eef0f4;
+      border: 1px solid #d5d9e2;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.07);
+      margin-bottom: 8px;
+    }
+
+    .tray-gem-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid rgba(0, 0, 0, 0.16);
+      padding: 3px;
+      position: relative;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .tray-gem-btn:hover {
+      transform: scale(1.06);
+      border-color: #88909c;
+    }
+
+    .tray-gem-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent);
+      transform: scale(1.06);
+    }
+
+    .tray-gem-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .tray-size-tag {
+      position: absolute;
+      bottom: -3px;
+      right: -4px;
+      background: #1c1e21;
+      color: #ffffff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 6px;
+      line-height: 1.1;
+      border: 1px solid #ffffff;
+      pointer-events: none;
+    }
+
+    .tray-gem-remove {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #ffffff;
+      background: #4b5563;
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 13px;
+      text-align: center;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .tray-gem-btn:hover .tray-gem-remove {
+      opacity: 1;
+    }
+
+    .tray-gem-remove:hover {
+      background: #d90429;
+    }
+
+    .tray-add-btn {
+      height: 36px;
+      padding: 0 11px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1.5px dashed #9aa3b2;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tray-add-btn:hover {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    /* Drawer directly under tray */
+    #stoneBuilderDrawer {
+      margin-top: 0;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #dfe2e8;
+      border-radius: 10px;
+    }
+
+    /* Single-Line Compact Stoning Toolbar */
+    .stone-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      margin-bottom: 0;
+    }
+
+    .tool-btn {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: #f2f4f7;
+    }
+
+    .tool-btn.primary-toggle {
+      flex: 1;
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tool-btn.erase-active {
+      border-color: #d90429;
+      background: #fff5f5;
+      color: #d90429;
+    }
+
+    .tool-btn.icon-only {
+      padding: 6px 9px;
+      font-size: 0.92rem;
+      line-height: 1;
+    }
+
+    .tool-btn.clear-compact {
+      padding: 6px 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .tool-btn.clear-compact:hover {
+      color: #d90429;
+      border-color: #f3c6cd;
+      background: #fff5f5;
+    }
+
+    /* Bottom Stone Tally List */
+    .stone-tally-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e5ec;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .stone-tally-list:empty {
+      display: none;
+    }
+
+
+    .tool-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 7px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: #fafafa;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #f0f2f5;
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stone-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+    }
+
+    .stone-size-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .size-pill {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .size-pill.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mirror-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stone-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      padding: 0;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .stone-swatch.active {
+      outline: 2px solid #000;
+      outline-offset: 1px;
+    }
+
+    canvas.stoning-cursor {
+      cursor: crosshair;
+    }
+
+    canvas.eraser-cursor {
+      cursor: cell;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        max-height: none;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+        /* Color Family & Finish Filter Pills */
+    .filter-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .filter-pill {
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .filter-pill:hover {
+      background: #f2f4f7;
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    /* Compact Selected Color Bar & Collapsible Drawer */
+    .color-bar-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .color-bar-toggle:hover {
+      border-color: #9aa0a6;
+      background: #fcfcfd;
+    }
+
+    .color-chip-preview {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .color-bar-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.82rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-bar-action {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .color-drawer {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e5ec;
+    }
+
+    .color-drawer.open {
+      display: block;
+    }
+
+    .match-skin-btn {
+      padding: 3px 8px;
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+      background: #fff8f3;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8d5524;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .match-skin-btn:hover {
+      background: #ffefe5;
+      border-color: #c68642;
+    }
+
+    /* Sticky Sidebar Top Bar */
+    .sidebar-header {
+      position: sticky;
+      top: -20px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      margin: -12px 0 -4px 0;
+      border-bottom: 1px solid #eceef1;
+    }
+
+    .btn-reset {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-reset:hover {
+      border-color: #d90429;
+      color: #d90429;
+      background: #fff5f5;
+    }
+    /* Stoning Tray & Builder Drawer */
+    .tray-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+
+
+
+    .tray-chip:hover {
+      border-color: #9aa0a6;
+      background: #fcfcfd;
+    }
+
+    .tray-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .tray-chip-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: #fff;
+    }
+
+    .tray-chip-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .tray-chip-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      text-align: left;
+    }
+
+    .tray-chip-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tray-chip-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .tray-chip-remove {
+      margin-left: 2px;
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .tray-chip-remove:hover {
+      background: rgba(0, 0, 0, 0.08);
+      color: #d90429;
+    }
+
+    .tray-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1.5px dashed #b0b7c3;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tray-add-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tray-builder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-add-to-tray {
+      padding: 5px 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-add-to-tray:hover {
+      opacity: 0.92;
+    }
+    .tool-btn.icon-only {
+      padding: 5px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toolbar-icon-img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Tints black PNG icon red when Erase mode is active */
+    .tool-btn.erase-active .toolbar-icon-img {
+      filter: invert(17%) sepia(93%) saturate(6532%) hue-rotate(344deg) brightness(88%) contrast(106%);
+    }
+    .tray-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tray-header-row .tray-label {
+      margin-bottom: 0;
+    }
+
+    .active-tray-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Left: Live Dress Preview Canvas -->
+    <main class="canvas-area">
+    <div class="canvas-card">
+      <div class="canvas-viewport" id="canvasViewport">
+        <canvas id="dressCanvas" width="768" height="1152"></canvas>
+
+        <div class="floating-canvas-bar">
+          <button type="button" class="zoom-btn" id="zoomOutBtn" title="Zoom Out">−</button>
+          <span class="zoom-label" id="zoomLevelLabel">100%</span>
+          <button type="button" class="zoom-btn" id="zoomInBtn" title="Zoom In">+</button>
+          <button type="button" class="zoom-btn" id="zoomResetBtn" title="Reset Zoom & Pan">Reset</button>
+          <span class="bar-divider"></span>
+          <button type="button" class="btn-download-pill" id="downloadBtn">Download PNG</button>
+        </div>
+      </div>
+
+      <div class="status-note" id="statusNote">
+        Place this HTML file in the same folder as your PNG layer files.
+      </div>
+    </div>
+  </main>
+
+
+
+
+  <!-- Right: Selection & Customization Sidebar -->
+  <aside class="sidebar">
+        <div class="sidebar-header">
+      <h1>Dress Designer</h1>
+      <button type="button" class="btn-reset" id="resetAllBtn" title="Reset dress and crystals to defaults">Reset All</button>
+    </div>
+
+
+    <!-- 1. Skin Tone -->
+    <div class="control-group">
+      <div class="section-header">
+        <h2>1. Skin Tone</h2>
+        <span class="section-badge" id="skinBadge">#e0ac69</span>
+      </div>
+      <div class="skin-presets" id="skinPresets">
+        <label class="skin-custom-dot" id="skinCustomDot" title="Custom Skin Tone">
+          <input type="color" id="skinColorInput" value="#e0ac69" />
+        </label>
+        <span class="skin-hex-badge hex-hidden" id="skinHexLabel">#e0ac69</span>
+      </div>
+    </div>
+
+    <!-- 2. Mesh Silhouette -->
+    <div class="control-group">
+      <div class="section-header">
+        <h2>2. Mesh Silhouette</h2>
+        <span class="section-badge" id="meshBadge">Tank • Naked</span>
+      </div>
+      <div class="icon-strip" id="meshIconStrip"></div>
+
+      <div class="sub-block">
+        <button type="button" class="color-bar-toggle" data-drawer="meshColorDrawer">
+          <span class="color-chip-preview" id="meshColorChip" style="background: #eed0b8;"></span>
+          <span class="color-bar-text">
+            <strong id="meshColorName">Naked — PW8 Neutrals</strong><span class="hex-hidden" id="meshColorHex">#eed0b8</span>
+          </span>
+          <span class="color-bar-action">Change ▾</span>
+        </button>
+        <div class="color-drawer" id="meshColorDrawer">
+          <div class="filter-pills" id="meshFilterPills">
+            <button type="button" class="match-skin-btn" data-match-target="mesh">Match Skin</button>
+          </div>
+          <div class="swatch-grid" id="meshSwatchGrid"></div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- 3. Neckline -->
+    <div class="control-group">
+      <div class="section-header">
+        <h2>3. Neckline</h2>
+        <span class="section-badge" id="bodiceBadge">Sweetheart • Real Royal</span>
+      </div>
+      <div class="icon-strip" id="bodiceIconStrip"></div>
+
+                  <div class="sub-block">
+        <button type="button" class="color-bar-toggle" data-drawer="bodiceColorDrawer">
+          <span class="color-chip-preview" id="bodiceColorChip" style="background: #1e50ff;"></span>
+          <span class="color-bar-text">
+            <strong id="bodiceColorName">Real Royal — NTL1 Classic</strong><span class="hex-hidden" id="bodiceColorHex">#1e50ff</span>
+          </span>
+          <span class="color-bar-action">Change ▾</span>
+        </button>
+        <div class="color-drawer" id="bodiceColorDrawer">
+          <div class="filter-pills" id="bodiceFilterPills"></div>
+          <div class="swatch-grid" id="bodiceSwatchGrid"></div>
+        </div>
+      </div>
+
+
+
+    </div>
+
+    <!-- 4. Skirt -->
+    <div class="control-group">
+      <div class="section-header">
+        <h2>4. Skirt</h2>
+        <span class="section-badge is-none" id="skirtBadge">None</span>
+      </div>
+      <div class="icon-strip" id="skirtIconStrip"></div>
+
+            <div class="sub-block">
+        <button type="button" class="color-bar-toggle" data-drawer="skirtColorDrawer">
+          <span class="color-chip-preview" id="skirtColorChip" style="background: #eed0b8;"></span>
+          <span class="color-bar-text">
+            <strong id="skirtColorName">Naked — PW8 Neutrals</strong><span class="hex-hidden" id="skirtColorHex">#eed0b8</span>
+          </span>
+          <span class="color-bar-action">Change ▾</span>
+        </button>
+        <div class="color-drawer" id="skirtColorDrawer">
+          <div class="filter-pills" id="skirtFilterPills">
+            <button type="button" class="match-skin-btn" data-match-target="skirt">Match Skin</button>
+          </div>
+          <div class="swatch-grid" id="skirtSwatchGrid"></div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- 5. Gloves -->
+    <div class="control-group">
+      <div class="section-header">
+        <h2>5. Gloves</h2>
+        <span class="section-badge is-none" id="gloveBadge">None</span>
+      </div>
+      <div class="icon-strip" id="gloveIconStrip"></div>
+
+      <div class="sub-block">
+        <button type="button" class="color-bar-toggle" data-drawer="gloveColorDrawer">
+          <span class="color-chip-preview" id="gloveColorChip" style="background: #eed0b8;"></span>
+          <span class="color-bar-text">
+            <strong id="gloveColorName">Naked — PW8 Neutrals</strong><span class="hex-hidden" id="gloveColorHex">#eed0b8</span>
+          </span>
+          <span class="color-bar-action">Change ▾</span>
+        </button>
+        <div class="color-drawer" id="gloveColorDrawer">
+          <div class="filter-pills" id="gloveFilterPills">
+            <button type="button" class="match-skin-btn" data-match-target="glove">Match Skin</button>
+          </div>
+          <div class="swatch-grid" id="gloveSwatchGrid"></div>
+        </div>
+      </div>
+
+
+    </div>
+
+        <!-- 6. Stoning -->
+            <div class="control-group">
+      <div class="section-header">
+        <h2>6. Stoning</h2>
+        <span class="section-badge is-none" id="stoneBadge">0 stones</span>
+      </div>
+
+             <div class="tray-header-row">
+        <div class="tray-label">Stone Tray</div>
+        <span class="active-tray-label" id="activeTrayLabel">Light Rose</span>
+      </div>
+
+      <div class="stone-tray" id="stoneTray"></div>
+
+      <!-- Picker Drawer opens immediately beneath the Stone Tray -->
+            <div class="color-drawer" id="stoneBuilderDrawer">
+        <div class="tray-builder-header">
+          <div class="stone-size-group" id="stoneSizeGroup">
+            <button type="button" class="size-pill" data-size="SS16" data-radius="3.2">SS16</button>
+            <button type="button" class="size-pill active" data-size="SS20" data-radius="4.5">SS20</button>
+            <button type="button" class="size-pill" data-size="SS30" data-radius="6.0">SS30</button>
+          </div>
+          <span style="font-size: 0.72rem; color: var(--muted);">Click gems to add</span>
+        </div>
+
+        <div class="filter-pills" id="stoneFilterPills"></div>
+        <div class="selected-color-label">
+          Last Added: <strong id="builderStoneName">Light Rose</strong> (<span id="builderStoneMeta">Pinks</span>)
+        </div>
+        <div class="swatch-grid" id="stoneSwatchGrid" style="max-height: 125px;"></div>
+      </div>
+
+
+      <!-- Single-Line Toolbar -->
+      <div class="stone-toolbar">
+        <button type="button" class="tool-btn primary-toggle" id="stoneDrawToggleBtn">+ Draw</button>
+        <button type="button" class="tool-btn icon-only" id="stoneModeEraseBtn" title="Erase stones">
+          <img src="icons/icon_erase.png" alt="Erase" class="toolbar-icon-img" onerror="this.outerHTML='− Erase'" />
+        </button>
+        <button type="button" class="tool-btn icon-only" id="stoneUndoBtn" title="Undo last stroke">
+          <img src="icons/icon_undo.png" alt="Undo" class="toolbar-icon-img" onerror="this.outerHTML='↶'" />
+        </button>
+        <button type="button" class="tool-btn clear-compact" id="stoneClearBtn" title="Clear all stones">Clear</button>
+      </div>
+
+
+      <!-- Detailed Stone Tally at Bottom -->
+      <div class="stone-tally-list" id="stoneTallyList"></div>
+      <span class="hex-hidden" id="stoneCountLabel">0 stones</span>
+    </div>
+
+
+
+
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. LAYER CONFIGURATION
+    // =========================================================================
+    const NONE_ICON_SVG = `<svg viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="20" stroke="#222" stroke-width="4.5"/>
+      <line x1="18" y1="18" x2="46" y2="46" stroke="#222" stroke-width="4.5"/>
+    </svg>`;
+
+    const DESIGN_LAYERS = {
+      mannequinOutline: "mannequin_outline.png",
+      mannequinShading: "mannequin_shading.png",
+      noneIconSrc: "icons/none.png",
+
+      meshNecklines: [
+        { id: "none", label: "None", src: null, collarSrc: null, isNone: true },
+        { id: "tank", label: "Tank", src: "mesh silhouette/mesh_tank.png", collarSrc: null, thumbClass: "zoom-mesh" },
+        { id: "highneck", label: "High Neck", src: "mesh silhouette/mesh_highneck.png", collarSrc: null, thumbClass: "zoom-mesh" },
+        { id: "collar", label: "Collar", src: "mesh silhouette/mesh_highneck_collar.png", collarSrc: "necklines/collar_highneck.png", thumbClass: "zoom-mesh" },
+        { id: "collar_long", label: "Long Sleeve Collar", src: "mesh silhouette/mesh_highneck_collar_longsleeve.png", collarSrc: "necklines/collar_highneck_longsleeve.png", thumbClass: "zoom-mesh" }
+      ],
+
+      bodices: [
+        { id: "none", label: "None", src: null, isNone: true },
+        { id: "sweetheart", label: "Sweetheart", src: "necklines/bodice_sweetheart.png", thumbClass: "zoom-bodice" },
+        { id: "sweetheartplunge", label: "Sweetheart Plunge", src: "necklines/bodice_sweetheartplunge.png", thumbClass: "zoom-bodice" },
+        { id: "banded_plunge", label: "Banded Plunge", src: "necklines/bodice_banded_plunge.png", thumbClass: "zoom-bodice" },
+        { id: "plunge", label: "Plunge", src: "necklines/bodice_plunge.png", thumbClass: "zoom-bodice" },
+        { id: "scuba", label: "Scuba", src: "necklines/bodice_scuba.png", thumbClass: "zoom-bodice" },
+        { id: "slashcutout", label: "Slash Cutout", src: "necklines/bodice_openv.png", thumbClass: "zoom-bodice" },
+        { id: "angularv", label: "Angular V", src: "necklines/bodice_angularv.png", thumbClass: "zoom-bodice" },
+        { id: "tankplunge", label: "Tank Plunge", src: "necklines/bodice_tankplunge.png", thumbClass: "zoom-bodice" },
+        { id: "halterplunge", label: "Halter Plunge", src: "necklines/halter_plunge.png", thumbClass: "zoom-bodice" },
+        { id: "roundplunge", label: "Round Plunge", src: "necklines/bodice_halter.png", thumbClass: "zoom-bodice" },
+        { id: "tank", label: "Tank", src: "necklines/bodice_halter_sweetheart.png", thumbClass: "zoom-bodice" },
+        { id: "handkerchief", label: "Handkerchief", src: "necklines/bodice_handkerchief.png", thumbClass: "zoom-bodice" },
+        { id: "oneshoulder", label: "One Shoulder", src: "necklines/bodice_oneshoulder.png", thumbClass: "zoom-bodice" },
+        { id: "oneshoulderslash", label: "One Shoulder Slash", src: "necklines/bodice_oneshoulder_slash.png", thumbClass: "zoom-bodice" },
+        { id: "asymmetricslash", label: "Asymmetric Slash", src: "necklines/bodice_wrap.png", thumbClass: "zoom-bodice" },
+        { id: "straight", label: "Straight", src: "necklines/bodice_straight.png", thumbClass: "zoom-bodice" },
+        { id: "straightplunge", label: "Straight Plunge", src: "necklines/bodice_straight_plunge.png", thumbClass: "zoom-bodice" },
+        { id: "cutouta", label: "Wave Cutout", src: "necklines/bodice_cutouta.png", thumbClass: "zoom-bodice" }
+      ],
+
+
+
+      skirtHems: [
+        { id: "none", label: "None", src: null, isNone: true },
+        { id: "straight", label: "Straight", src: "skirts/skirt_straight.png", thumbClass: "zoom-skirt" },
+        { id: "round", label: "Round", src: "skirts/skirt_round.png", thumbClass: "zoom-skirt" },
+        { id: "v", label: "V Hem", src: "skirts/skirt_v.png", thumbClass: "zoom-skirt" },
+        { id: "asymmetric", label: "Asymmetric", src: "skirts/skirt_asymmetric.png", thumbClass: "zoom-skirt" }
+      ],
+
+      gloves: [
+        { id: "none", label: "None", src: null, isNone: true },
+        { id: "short", label: "Short", src: "gloves/gloves_short.png", thumbClass: "zoom-gloves" },
+        { id: "long", label: "Long", src: "gloves/gloves_long.png", thumbClass: "zoom-gloves" },
+        { id: "fingerloop", label: "Finger Loop", src: "gloves/gloves_fingerloop.png", thumbClass: "zoom-gloves" },
+        { id: "bell", label: "Bell Sleeve", src: "gloves/gloves_bell.png", thumbClass: "zoom-gloves" }
+      ]
+    };
+
+    // =========================================================================
+    // 2. POWER MESH COLLECTIONS (Blue Moon Fabrics PW8 Neutrals + Classic)
+    // =========================================================================
+        // =========================================================================
+    // 2. UNIFIED POWER MESH PALETTE (Sorted by Color Family)
+    // =========================================================================
+    const UNIFIED_MESH_COLORS = [
+      // Skin Tones & Neutrals (Light to Deep)
+      { name: "Pearl", collection: "PW8 Neutrals", family: "neutrals", hex: "#f7f3eb" },
+      { name: "Ivory", collection: "PW8 Neutrals", family: "neutrals", hex: "#f3ead8" },
+      { name: "Ivory", collection: "Classic", family: "neutrals", hex: "#f4efe6" },
+      { name: "Champagne", collection: "Classic", family: "neutrals", hex: "#e6d2b5" },
+      { name: "Naked", collection: "PW8 Neutrals", family: "neutrals", hex: "#eed0b8" },
+      { name: "Almond", collection: "PW8 Neutrals", family: "neutrals", hex: "#e6c3a5" },
+      { name: "Skin Nude", collection: "PW8 Neutrals", family: "neutrals", hex: "#e2b896" },
+      { name: "New Nude", collection: "PW8 Neutrals", family: "neutrals", hex: "#dcb08a" },
+      { name: "Honey Beige", collection: "PW8 Neutrals", family: "neutrals", hex: "#d6a67e" },
+      { name: "Nude", collection: "PW8 Neutrals", family: "neutrals", hex: "#cfa078" },
+      { name: "Bashful", collection: "PW8 Neutrals", family: "neutrals", hex: "#dfb9b2" },
+      { name: "Salmon", collection: "PW8 Neutrals", family: "neutrals", hex: "#e5a38e" },
+      { name: "Caramel Kiss", collection: "PW8 Neutrals", family: "neutrals", hex: "#c78d63" },
+      { name: "Latte", collection: "PW8 Neutrals", family: "neutrals", hex: "#be875e" },
+      { name: "Sun Beige", collection: "PW8 Neutrals", family: "neutrals", hex: "#b78159" },
+      { name: "Fawn", collection: "PW8 Neutrals", family: "neutrals", hex: "#a8724b" },
+      { name: "Dark Nude", collection: "PW8 Neutrals", family: "neutrals", hex: "#9b6642" },
+      { name: "Mocha", collection: "PW8 Neutrals", family: "neutrals", hex: "#8a5738" },
+      { name: "Copper", collection: "PW8 Neutrals", family: "neutrals", hex: "#8e4a32" },
+      { name: "Sweet Syrup", collection: "PW8 Neutrals", family: "neutrals", hex: "#7c4b30" },
+      { name: "Bronze", collection: "PW8 Neutrals", family: "neutrals", hex: "#6e4229" },
+      { name: "Brown Sugar", collection: "PW8 Neutrals", family: "neutrals", hex: "#5e3824" },
+      { name: "Brown", collection: "PW8 Neutrals", family: "neutrals", hex: "#4d2e1e" },
+      { name: "Espresso", collection: "PW8 Neutrals", family: "neutrals", hex: "#3b2217" },
+      { name: "Dark Brown", collection: "PW8 Neutrals", family: "neutrals", hex: "#2b1810" },
+
+      // Whites, Greys & Black
+      { name: "White", collection: "PW8 Neutrals", family: "classic", hex: "#ffffff" },
+      { name: "White", collection: "Classic", family: "classic", hex: "#f8f9fa" },
+      { name: "Stone", collection: "PW8 Neutrals", family: "neutrals", hex: "#c9c3b8" },
+      { name: "Fossil", collection: "PW8 Neutrals", family: "neutrals", hex: "#b5afa4" },
+      { name: "Taupe", collection: "PW8 Neutrals", family: "neutrals", hex: "#9b8e80" },
+      { name: "Sepia", collection: "PW8 Neutrals", family: "neutrals", hex: "#766558" },
+      { name: "Silver Grey", collection: "Classic", family: "classic", hex: "#d1d5db" },
+      { name: "Dust", collection: "PW8 Neutrals", family: "neutrals", hex: "#a7a9ac" },
+      { name: "Gray", collection: "PW8 Neutrals", family: "neutrals", hex: "#8a8d91" },
+      { name: "Slate Gray", collection: "PW8 Neutrals", family: "neutrals", hex: "#656b73" },
+      { name: "Graphite", collection: "PW8 Neutrals", family: "neutrals", hex: "#4a4e54" },
+      { name: "Charcoal", collection: "Classic", family: "classic", hex: "#374151" },
+      { name: "Charcoal", collection: "PW8 Neutrals", family: "neutrals", hex: "#33363b" },
+      { name: "Black", collection: "PW8 Neutrals", family: "neutrals", hex: "#141416" },
+      { name: "Black", collection: "Classic", family: "classic", hex: "#111111" },
+
+      // Pinks & Reds
+      { name: "Baby Pink", collection: "Classic", family: "classic", hex: "#ffccd5" },
+      { name: "Light Pink", collection: "Classic", family: "classic", hex: "#ffb3c1" },
+      { name: "Blush", collection: "Classic", family: "classic", hex: "#f4acb7" },
+      { name: "Bubblegum", collection: "Classic", family: "classic", hex: "#ff8fa3" },
+      { name: "Rose", collection: "Classic", family: "classic", hex: "#e05780" },
+      { name: "Hot Pink", collection: "Classic", family: "classic", hex: "#ff006e" },
+      { name: "Fuchsia", collection: "Classic", family: "classic", hex: "#c9184a" },
+      { name: "Magenta", collection: "Classic", family: "classic", hex: "#b5179e" },
+      { name: "Coral", collection: "Classic", family: "classic", hex: "#ff6b6b" },
+      { name: "Poppy Red", collection: "Classic", family: "classic", hex: "#e63946" },
+      { name: "Red", collection: "Classic", family: "classic", hex: "#c1121f" },
+      { name: "Scarlet", collection: "Classic", family: "classic", hex: "#a4161a" },
+      { name: "Crimson", collection: "Classic", family: "classic", hex: "#800f2f" },
+      { name: "Burgundy", collection: "Classic", family: "classic", hex: "#590d22" },
+      { name: "Wine", collection: "Classic", family: "classic", hex: "#4a0e1c" },
+
+      // Oranges & Yellows
+      { name: "Tangerine", collection: "Classic", family: "classic", hex: "#fb5607" },
+      { name: "Orange", collection: "Classic", family: "classic", hex: "#f77f00" },
+      { name: "Sunburst", collection: "Classic", family: "classic", hex: "#ffb703" },
+      { name: "Yellow", collection: "Classic", family: "classic", hex: "#ffd60a" },
+      { name: "Light Gold", collection: "Classic", family: "classic", hex: "#e5c158" },
+
+      // Greens
+      { name: "Mint", collection: "Classic", family: "classic", hex: "#99f6e4" },
+      { name: "Seafoam", collection: "Classic", family: "classic", hex: "#6ee7b7" },
+      { name: "Sage", collection: "Classic", family: "classic", hex: "#84a98c" },
+      { name: "Lime", collection: "Classic", family: "classic", hex: "#84cc16" },
+      { name: "Jade", collection: "Classic", family: "classic", hex: "#10b981" },
+      { name: "Kelly Green", collection: "Classic", family: "classic", hex: "#16a34a" },
+      { name: "Emerald", collection: "Classic", family: "classic", hex: "#047857" },
+      { name: "Hunter Green", collection: "Classic", family: "classic", hex: "#065f46" },
+      { name: "Forest Green", collection: "Classic", family: "classic", hex: "#14532d" },
+      { name: "Olive", collection: "Classic", family: "classic", hex: "#4d5d2a" },
+
+      // Blues & Teals
+      { name: "Ice Blue", collection: "Classic", family: "classic", hex: "#caf0f8" },
+      { name: "Sky Blue", collection: "Classic", family: "classic", hex: "#90e0ef" },
+      { name: "Baby Blue", collection: "Classic", family: "classic", hex: "#a2d2ff" },
+      { name: "Aqua", collection: "Classic", family: "classic", hex: "#00b4d8" },
+      { name: "Teal", collection: "Classic", family: "classic", hex: "#0d9488" },
+      { name: "Peacock", collection: "Classic", family: "classic", hex: "#0f766e" },
+      { name: "Turquoise", collection: "Classic", family: "classic", hex: "#0077b6" },
+      { name: "Electric Blue", collection: "Classic", family: "classic", hex: "#0066ff" },
+      { name: "Real Royal", collection: "Classic", family: "classic", hex: "#1e50ff" },
+      { name: "Royal Blue", collection: "Classic", family: "classic", hex: "#023e8a" },
+      { name: "Sapphire", collection: "Classic", family: "classic", hex: "#1e3a8a" },
+      { name: "Navy", collection: "Classic", family: "classic", hex: "#111827" },
+
+      // Purples
+      { name: "Lilac", collection: "Classic", family: "classic", hex: "#d8bbff" },
+      { name: "Lavender", collection: "Classic", family: "classic", hex: "#b892ff" },
+      { name: "Orchid", collection: "Classic", family: "classic", hex: "#c77dff" },
+      { name: "Grape Mist", collection: "PW8 Neutrals", family: "neutrals", hex: "#b8a8b8" },
+      { name: "Purple Haze", collection: "PW8 Neutrals", family: "neutrals", hex: "#8f7e94" },
+      { name: "Violet", collection: "Classic", family: "classic", hex: "#7209b7" },
+      { name: "Purple", collection: "Classic", family: "classic", hex: "#560bad" },
+      { name: "Plum", collection: "Classic", family: "classic", hex: "#480ca8" },
+      { name: "Eggplant", collection: "Classic", family: "classic", hex: "#3c096c" }
+    ];
+
+    // =========================================================================
+    // 3. UNIFIED MAIN NYLON & FOIL PALETTE (Sorted by Color Family)
+    // =========================================================================
+    const UNIFIED_BODICE_COLORS = [
+      // Skin Tones & Neutrals (Light to Deep)
+      { name: "Porcelain", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#f5dec9" },
+      { name: "Champagne", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#e6d2b5" },
+      { name: "Fair Nude", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#ecc8a8" },
+      { name: "Light Tan", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#e0ac69" },
+      { name: "Warm Sand", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#d2995b" },
+      { name: "Honey", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#c68642" },
+      { name: "Caramel", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#a96b34" },
+      { name: "Bronze", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#8d5524" },
+      { name: "Mocha", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#7f5539" },
+      { name: "Espresso", collection: "NTL1 Neutrals", family: "neutrals", finish: "matte", hex: "#5c3818" },
+      { name: "Chocolate", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#4a2c2a" },
+      { name: "Espresso", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#2b1917" },
+
+      // Whites, Greys & Black
+      { name: "White", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#f8f9fa" },
+      { name: "Ivory", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#f4efe6" },
+      { name: "Cream", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#eee2cc" },
+      { name: "Taupe", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#a89f91" },
+      { name: "Silver Grey", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#d1d5db" },
+      { name: "Silver Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#c0c5ce" },
+      { name: "Light Grey", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#9ca3af" },
+      { name: "Heather Grey", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#6b7280" },
+      { name: "Charcoal", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#374151" },
+      { name: "Black Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#1f2937" },
+      { name: "Black", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#111111" },
+
+      // Pinks & Reds
+      { name: "Baby Pink", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ffccd5" },
+      { name: "Light Pink", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ffb3c1" },
+      { name: "Blush", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#f4acb7" },
+      { name: "Rose Gold Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#e0a99a" },
+      { name: "Bubblegum", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ff8fa3" },
+      { name: "Rose", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#e05780" },
+      { name: "Hot Pink", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ff006e" },
+      { name: "Neon Pink", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ff1493" },
+      { name: "Fuchsia", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#c9184a" },
+      { name: "Magenta", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#b5179e" },
+      { name: "Raspberry", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#9d174d" },
+      { name: "Salmon", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#fa8072" },
+      { name: "Coral", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ff6b6b" },
+      { name: "Poppy Red", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#e63946" },
+      { name: "Picante", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#d62828" },
+      { name: "Red", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#c1121f" },
+      { name: "Ruby Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#b91c1c" },
+      { name: "Scarlet", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#a4161a" },
+      { name: "Crimson", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#800f2f" },
+      { name: "Garnet", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#6b1426" },
+      { name: "Burgundy", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#590d22" },
+      { name: "Wine", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#4a0e1c" },
+
+      // Oranges & Yellows
+      { name: "Neon Orange", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ff5400" },
+      { name: "Tangerine", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#fb5607" },
+      { name: "Orange", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#f77f00" },
+      { name: "Marigold", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#f4a261" },
+      { name: "Sunburst", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ffb703" },
+      { name: "Yellow", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#ffd60a" },
+      { name: "Lemon", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#fff04d" },
+      { name: "Neon Yellow", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#eaff00" },
+      { name: "Light Gold", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#e5c158" },
+      { name: "Gold Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#d4af37" },
+
+      // Greens
+      { name: "Mint", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#99f6e4" },
+      { name: "Menthol", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#a7f3d0" },
+      { name: "Seafoam", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#6ee7b7" },
+      { name: "Sage", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#84a98c" },
+      { name: "Neon Green", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#39ff14" },
+      { name: "Lime", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#84cc16" },
+      { name: "Jade", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#10b981" },
+      { name: "Kelly Green", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#16a34a" },
+      { name: "Emerald", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#047857" },
+      { name: "Emerald Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#047857" },
+      { name: "Hunter Green", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#065f46" },
+      { name: "Evergreen", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#064e3b" },
+      { name: "Forest Green", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#14532d" },
+      { name: "Olive Green", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#4d5d2a" },
+
+      // Blues & Teals
+      { name: "Ice Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#caf0f8" },
+      { name: "Sky Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#90e0ef" },
+      { name: "Powder Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#bde0fe" },
+      { name: "Baby Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#a2d2ff" },
+      { name: "Aqua", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#00b4d8" },
+      { name: "Cabo Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#0096c7" },
+      { name: "Teal", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#0d9488" },
+      { name: "Peacock", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#0f766e" },
+      { name: "Deep Teal", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#115e59" },
+      { name: "Turquoise", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#0077b6" },
+      { name: "Electric Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#0066ff" },
+      { name: "Real Royal", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#1e50ff" },
+      { name: "Royal Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#1e50ff" },
+      { name: "Cobalt", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#1d4ed8" },
+      { name: "Royal Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#023e8a" },
+      { name: "Sapphire", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#1e3a8a" },
+      { name: "Slate Blue", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#475569" },
+      { name: "Deep Royal", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#03045e" },
+      { name: "Navy", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#111827" },
+{ name: "Midnight Navy", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#090d16" },
+// Purples
+{ name: "Lilac", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#d8bbff" },
+{ name: "Lavender", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#b892ff" },
+{ name: "Orchid", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#c77dff" },
+{ name: "Periwinkle", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#8e9aaf" },
+{ name: "Violet", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#7209b7" },
+{ name: "Amethyst Foil", collection: "Mystique Foil", family: "foil", finish: "foil", hex: "#6d28d9" },
+{ name: "Purple", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#560bad" },
+{ name: "Plum", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#480ca8" },
+{ name: "Eggplant", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#3c096c" },
+{ name: "Grape", collection: "NTL1 Classic", family: "classic", finish: "matte", hex: "#240046" }
+];
+
+
+    // =========================================================================
+    // 3. MAIN NYLON FABRIC COLLECTIONS (Blue Moon NTL1 Classic + Neutrals + Mystique)
+    // =========================================================================
+    const FABRIC_COLLECTIONS = {
+      ntl1_classic: {
+        label: "NTL1 - Matte Nylon Spandex Classic Collection",
+        finish: "matte",
+        colors: [
+          { name: "White", hex: "#f8f9fa" },
+          { name: "Ivory", hex: "#f4efe6" },
+          { name: "Cream", hex: "#eee2cc" },
+          { name: "Champagne", hex: "#e6d2b5" },
+          { name: "Light Gold", hex: "#e5c158" },
+          { name: "Yellow", hex: "#ffd60a" },
+          { name: "Lemon", hex: "#fff04d" },
+          { name: "Sunburst", hex: "#ffb703" },
+          { name: "Marigold", hex: "#f4a261" },
+          { name: "Neon Yellow", hex: "#eaff00" },
+          { name: "Neon Orange", hex: "#ff5400" },
+          { name: "Orange", hex: "#f77f00" },
+          { name: "Tangerine", hex: "#fb5607" },
+          { name: "Coral", hex: "#ff6b6b" },
+          { name: "Salmon", hex: "#fa8072" },
+          { name: "Picante", hex: "#d62828" },
+          { name: "Poppy Red", hex: "#e63946" },
+          { name: "Red", hex: "#c1121f" },
+          { name: "Scarlet", hex: "#a4161a" },
+          { name: "Crimson", hex: "#800f2f" },
+          { name: "Burgundy", hex: "#590d22" },
+          { name: "Wine", hex: "#4a0e1c" },
+          { name: "Garnet", hex: "#6b1426" },
+          { name: "Blush", hex: "#f4acb7" },
+          { name: "Baby Pink", hex: "#ffccd5" },
+{ name: "Light Pink", hex: "#ffb3c1" },
+{ name: "Bubblegum", hex: "#ff8fa3" },
+{ name: "Rose", hex: "#e05780" },
+{ name: "Hot Pink", hex: "#ff006e" },
+{ name: "Neon Pink", hex: "#ff1493" },
+{ name: "Fuchsia", hex: "#c9184a" },
+{ name: "Magenta", hex: "#b5179e" },
+{ name: "Raspberry", hex: "#9d174d" },
+{ name: "Orchid", hex: "#c77dff" },
+{ name: "Lilac", hex: "#d8bbff" },
+{ name: "Lavender", hex: "#b892ff" },
+{ name: "Periwinkle", hex: "#8e9aaf" },
+{ name: "Violet", hex: "#7209b7" },
+{ name: "Purple", hex: "#560bad" },
+{ name: "Plum", hex: "#480ca8" },
+{ name: "Eggplant", hex: "#3c096c" },
+{ name: "Grape", hex: "#240046" },
+{ name: "Ice Blue", hex: "#caf0f8" },
+{ name: "Sky Blue", hex: "#90e0ef" },
+{ name: "Baby Blue", hex: "#a2d2ff" },
+{ name: "Powder Blue", hex: "#bde0fe" },
+{ name: "Aqua", hex: "#00b4d8" },
+{ name: "Cabo Blue", hex: "#0096c7" },
+{ name: "Turquoise", hex: "#0077b6" },
+{ name: "Electric Blue", hex: "#0066ff" },
+{ name: "Real Royal", hex: "#1e50ff" },
+{ name: "Royal Blue", hex: "#023e8a" },
+{ name: "Deep Royal", hex: "#03045e" },
+{ name: "Cobalt", hex: "#1d4ed8" },
+{ name: "Sapphire", hex: "#1e3a8a" },
+{ name: "Navy", hex: "#111827" },
+{ name: "Midnight Navy", hex: "#090d16" },
+{ name: "Slate Blue", hex: "#475569" },
+{ name: "Teal", hex: "#0d9488" },
+{ name: "Deep Teal", hex: "#115e59" },
+{ name: "Peacock", hex: "#0f766e" },
+{ name: "Mint", hex: "#99f6e4" },
+{ name: "Menthol", hex: "#a7f3d0" },
+{ name: "Seafoam", hex: "#6ee7b7" },
+{ name: "Jade", hex: "#10b981" },
+{ name: "Neon Green", hex: "#39ff14" },
+{ name: "Lime", hex: "#84cc16" },
+{ name: "Kelly Green", hex: "#16a34a" },
+{ name: "Emerald", hex: "#047857" },
+{ name: "Hunter Green", hex: "#065f46" },
+{ name: "Evergreen", hex: "#064e3b" },
+{ name: "Forest Green", hex: "#14532d" },
+{ name: "Olive Green", hex: "#4d5d2a" },
+{ name: "Sage", hex: "#84a98c" },
+{ name: "Silver Grey", hex: "#d1d5db" },
+{ name: "Light Grey", hex: "#9ca3af" },
+{ name: "Heather Grey", hex: "#6b7280" },
+{ name: "Charcoal", hex: "#374151" },
+{ name: "Black", hex: "#111111" },
+{ name: "Taupe", hex: "#a89f91" },
+{ name: "Mocha", hex: "#7f5539" },
+{ name: "Chocolate", hex: "#4a2c2a" },
+{ name: "Espresso", hex: "#2b1917" }
+]
+},
+ntl1_neutrals: {
+label: "NTL1 - Skin Tones & Neutrals",
+finish: "matte",
+colors: [
+{ name: "Porcelain", hex: "#f5dec9" },
+{ name: "Fair Nude", hex: "#ecc8a8" },
+{ name: "Light Tan", hex: "#e0ac69" },
+{ name: "Warm Sand", hex: "#d2995b" },
+{ name: "Honey", hex: "#c68642" },
+{ name: "Caramel", hex: "#a96b34" },
+{ name: "Bronze", hex: "#8d5524" },
+{ name: "Espresso", hex: "#5c3818" }
+]
+},
+mystique_foil: {
+label: "Mystique Foiled Spandex Fabric",
+finish: "foil",
+colors: [
+{ name: "Silver Foil", hex: "#c0c5ce" },
+{ name: "Gold Foil", hex: "#d4af37" },
+{ name: "Rose Gold Foil", hex: "#e0a99a" },
+{ name: "Royal Foil", hex: "#1e50ff" },
+{ name: "Ruby Foil", hex: "#b91c1c" },
+{ name: "Emerald Foil", hex: "#047857" },
+{ name: "Amethyst Foil", hex: "#6d28d9" },
+{ name: "Black Foil", hex: "#1f2937" }
+]
+}
+};
+    const SKIN_PRESETS = ["#f7dfd4", "#ecc4a7", "#e0ac69", "#c68642", "#8d5524", "#5c3818"];
+
+    const CRYSTAL_COLORS = [
+  // Pinks
+  { name: "Light Rose", family: "Pinks", ab: false, hex: "#f4acb7", src: " crystals/light_rose.png" },
+  { name: "Light Rose Shimmer AB", family: "Pinks", ab: true, hex: "#f7cad0", src: "crystals/light_rose_shimmer_ab.png" },
+  { name: "Dusty Rose", family: "Pinks", ab: false, hex: "#d49a9e", src: "crystals/dusty_rose.png" },
+  { name: "Dusty Rose Shimmer AB", family: "Pinks", ab: true, hex: "#e0b0b4", src: "crystals/dusty_rose_shimmer_ab.png" },
+  { name: "Antique Pink", family: "Pinks", ab: false, hex: "#d88c9a", src: "crystals/antique_pink.png" },
+  { name: "Indian Pink", family: "Pinks", ab: false, hex: "#dc6c83", src: "crystals/indian_pink.png" },
+  { name: "Fuchsia", family: "Pinks", ab: false, hex: "#d90368", src: "crystals/fuchsia.png" },
+  { name: "Fuchsia Shimmer AB", family: "Pinks", ab: true, hex: "#f72585", src: "crystals/fuchsia_shimmer_ab.png" },
+
+  // Oranges & Reds
+  { name: "Light Peach", family: "Oranges & Reds", ab: false, hex: "#f3cdb8", src: "crystals/light_peach.png" },
+  { name: "Light Peach Shimmer AB", family: "Oranges & Reds", ab: true, hex: "#f6d8c8", src: "crystals/light_peach_shimmer_ab.png" },
+  { name: "Apricot", family: "Oranges & Reds", ab: false, hex: "#f4a261", src: "crystals/apricot.png" },
+  { name: "Hyacinth", family: "Oranges & Reds", ab: false, hex: "#f35b04", src: "crystals/hyacinth.png" },
+  { name: "Light Siam", family: "Oranges & Reds", ab: false, hex: "#c81018", src: "crystals/light_siam.png" },
+  { name: "Light Siam Shimmer AB", family: "Oranges & Reds", ab: true, hex: "#c94a5a", src: "crystals/light_siam_shimmer_ab.png" },
+  { name: "Lava", family: "Oranges & Reds", ab: false, hex: "#d00000", src: "crystals/lava.png" },
+
+  // Yellows & Metallics
+  { name: "Light Gold Quartz", family: "Yellows & Golds", ab: false, hex: "#efe1d6", src: "crystals/light_gold_quartz.png" },
+  { name: "Gold Quartz", family: "Yellows & Golds", ab: false, hex: "#e6d2be", src: "crystals/gold_quartz.png" },
+  { name: "Crystal Golden Honey", family: "Yellows & Golds", ab: false, hex: "#d8a878", src: "crystals/crystal_golden_honey.png" },
+  { name: "Light Colorado Topaz", family: "Yellows & Golds", ab: false, hex: "#e5c385", src: "crystals/light_colorado_topaz.png" },
+  { name: "Light Topaz", family: "Yellows & Golds", ab: false, hex: "#ebd275", src: "crystals/light_topaz.png" },
+  { name: "Citrine", family: "Yellows & Golds", ab: false, hex: "#facc15", src: "crystals/citrine.png" },
+  { name: "Citrine Shimmer AB", family: "Yellows & Golds", ab: true, hex: "#fde047", src: "crystals/citrine_shimmer_ab.png" },
+  { name: "Capri Gold", family: "Yellows & Golds", ab: false, hex: "#d8a05c", src: "crystals/capri_gold.png" },
+  { name: "Aurum", family: "Yellows & Golds", ab: false, hex: "#d4af37", src: "crystals/aurum.png" },
+
+  // Greens
+  { name: "Chrysolite Opal", family: "Greens", ab: false, hex: "#c8e0cc", src: "crystals/chrysolite_opal.png" },
+  { name: "Limecicle", family: "Greens", ab: false, hex: "#aacc00", src: "crystals/limecicle.png" },
+  { name: "Biarritz", family: "Greens", ab: false, hex: "#52b788", src: "crystals/biarritz.png" },
+  { name: "Emerald", family: "Greens", ab: false, hex: "#0b7a4b", src: "crystals/emerald.png" },
+  { name: "Emerald Shimmer AB", family: "Greens", ab: true, hex: "#1b8a5a", src: "crystals/emerald_shimmer_ab.png" },
+
+  // Blues & Teals
+  { name: "Crystal Lagoon", family: "Blues & Teals", ab: false, hex: "#cce4f0", src: "crystals/crystal_lagoon.png" },
+  { name: "Aquamarine", family: "Blues & Teals", ab: false, hex: "#7fd1e8", src: "crystals/aquamarine.png" },
+  { name: "Aqua Bohemica", family: "Blues & Teals", ab: false, hex: "#48cae4", src: "crystals/aqua_bohemica.png" },
+  { name: "Aqua Bohemica AB", family: "Blues & Teals", ab: true, hex: "#90e0ef", src: "crystals/aqua_bohemica_ab.png" },
+  { name: "Caribbean Sea", family: "Blues & Teals", ab: false, hex: "#00b4d8", src: "crystals/caribbean_sea.png" },
+  { name: "Malibu Blue", family: "Blues & Teals", ab: false, hex: "#0088c2", src: "crystals/malibu_blue.png" },
+  { name: "Blue Zircon", family: "Blues & Teals", ab: false, hex: "#0096c7", src: "crystals/blue_zircon.png" },
+  { name: "Blue Zircon Shimmer AB", family: "Blues & Teals", ab: true, hex: "#38bdf8", src: "crystals/blue_zircon_shimmer_ab.png" },
+  { name: "Bermuda Blue", family: "Blues & Teals", ab: false, hex: "#005f73", src: "crystals/bermuda_blue.png" },
+  { name: "Light Sapphire Opal", family: "Blues & Teals", ab: false, hex: "#b8d0eb", src: "crystals/light_sapphire_opal.png" },
+  { name: "Light Sapphire", family: "Blues & Teals", ab: false, hex: "#7aa7e0", src: "crystals/light_sapphire.png" },
+  { name: "Light Sapphire Shimmer AB", family: "Blues & Teals", ab: true, hex: "#9bc2f2", src: "crystals/light_sapphire_shimmer_ab.png" },
+  { name: "Denim Blue", family: "Blues & Teals", ab: false, hex: "#5a7696", src: "crystals/denim_blue.png" },
+  { name: "Capri Blue", family: "Blues & Teals", ab: false, hex: "#0077b6", src: "crystals/capri_blue.png" },
+  { name: "Capri Blue Shimmer AB", family: "Blues & Teals", ab: true, hex: "#0ea5e9", src: "crystals/capri_blue_shimmer_ab.png" },
+  { name: "Cobalt", family: "Blues & Teals", ab: false, hex: "#1d4ed8", src: "crystals/cobalt.png" },
+
+  // Purples
+  { name: "Lilac Ash", family: "Purples", ab: false, hex: "#b8a8b8", src: "crystals/lilac_ash.png" },
+  { name: "Light Amethyst", family: "Purples", ab: false, hex: "#c896d8", src: "crystals/light_amethyst.png" },
+  { name: "Amethyst Opal", family: "Purples", ab: false, hex: "#c77dff", src: "crystals/amethyst_opal.png" },
+  { name: "Amethyst", family: "Purples", ab: false, hex: "#7b2cbf", src: "crystals/amethyst.png" },
+  { name: "Heliotrope", family: "Purples", ab: false, hex: "#5a2299", src: "crystals/heliotrope.png" },
+  { name: "Heliotrope V2", family: "Purples", ab: false, hex: "#4f3b8c", src: "crystals/heliotrope_v2.png" },
+  { name: "Blue Violet", family: "Purples", ab: false, hex: "#5a189a", src: "crystals/blue_violet.png" },
+  { name: "Blue Violet Shimmer AB", family: "Purples", ab: true, hex: "#7209b7", src: "crystals/blue_violet_shimmer_ab.png" },
+
+  // Neutrals & Black
+  { name: "Crystal AB", family: "Neutrals & Black", ab: true, hex: "#f3ead8", src: "crystals/crystal_ab.png" },
+  { name: "Black Diamond", family: "Neutrals & Black", ab: false, hex: "#8e9499", src: "crystals/black_diamond.png" },
+  { name: "Black Diamond Shimmer AB", family: "Neutrals & Black", ab: true, hex: "#a8b2ba", src: "crystals/black_diamond_shimmer_ab.png" },
+  { name: "Light Graphite", family: "Neutrals & Black", ab: false, hex: "#5c646b", src: "crystals/light_grapphite.png" },
+  { name: "Chocolate", family: "Neutrals & Black", ab: false, hex: "#4a2c2a", src: "crystals/chocolate.png" },
+  { name: "Chocolate Shimmer AB", family: "Neutrals & Black", ab: true, hex: "#5c382c", src: "crystals/chocolate_shimmer_ab.png" },
+  { name: "Jet Hematite", family: "Neutrals & Black", ab: false, hex: "#4a4d50", src: "crystals/jet_hematitie.png" },
+  { name: "Jett", family: "Neutrals & Black", ab: false, hex: "#141416", src: "crystals/jett.png" }
+];
+
+
+
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+        const state = {
+      skinHex: "#e0ac69",
+
+      // Default mesh silhouette
+      meshId: "tank",
+      meshCollectionName: "PW8 Neutrals",
+      meshColorName: "Honey Beige",
+      meshColorHex: "#d6a67e",
+
+      // Default bodice
+      bodiceId: "sweetheart",
+      bodiceCollectionName: "NTL1 Classic",
+      bodiceFinish: "matte",
+      bodiceColorName: "Real Royal",
+      bodiceColorHex: "#1e50ff",
+
+      // Default skirt
+      skirtId: "none",
+      skirtCollectionName: "Classic",
+      skirtColorName: "Real Royal",
+      skirtColorHex: "#1e50ff",
+
+      // Default gloves
+      gloveId: "none",
+      gloveCollectionName: "Classic",
+      gloveColorName: "Real Royal",
+      gloveColorHex: "#1e50ff",
+
+      // Canvas zoom & pan
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+
+      // Stoning tray & active stones
+      stoneTool: "off", // "off" | "place" | "erase"
+      stoneTray: [
+        {
+          id: "tray-init-1",
+          name: CRYSTAL_COLORS[0].name,
+          sizeLabel: "SS20",
+          r: 4.5,
+          hex: CRYSTAL_COLORS[0].hex,
+          ab: CRYSTAL_COLORS[0].ab,
+          src: CRYSTAL_COLORS[0].src
+        }
+      ],
+      activeTrayId: "tray-init-1",
+      builderStone: {
+        name: CRYSTAL_COLORS[0].name,
+        family: CRYSTAL_COLORS[0].family,
+        sizeLabel: "SS20",
+        r: 4.5,
+        hex: CRYSTAL_COLORS[0].hex,
+        ab: CRYSTAL_COLORS[0].ab,
+        src: CRYSTAL_COLORS[0].src
+      },
+      stones: [],
+      stoneHistory: []
+    };
+
+
+    const imageCache = new Map();
+    const maskCache = new Map();
+    let shadingStatsCache = null;
+
+    // =========================================================================
+    // 5. PROCEDURAL TEXTURES (Micro-Dot Mesh Weave)
+    // =========================================================================
+    function createMeshGrainPattern() {
+      const pCanvas = document.createElement("canvas");
+      pCanvas.width = 6;
+      pCanvas.height = 6;
+      const pCtx = pCanvas.getContext("2d");
+
+      // Subtle tulle/power-mesh micro-dot weave
+      pCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      pCtx.fillRect(0, 0, 2, 2);
+      pCtx.fillRect(3, 3, 2, 2);
+      pCtx.fillStyle = "rgba(0, 0, 0, 0.07)";
+      pCtx.fillRect(2, 0, 1, 1);
+      pCtx.fillRect(5, 3, 1, 1);
+      return pCanvas;
+    }
+
+    const meshGrainTile = createMeshGrainPattern();
+
+    // =========================================================================
+    // 6. IMAGE LOADING & FLOOD-FILL MASKING PIPELINE
+    // =========================================================================
+    function loadImage(src) {
+      if (!src) return Promise.resolve(null);
+      if (imageCache.has(src)) return Promise.resolve(imageCache.get(src));
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          imageCache.set(src, img);
+          resolve(img);
+        };
+        img.onerror = () => {
+          resolve(null);
+        };
+        img.src = src;
+      });
+    }
+
+    // Preload all rhinestone PNGs into imageCache on startup
+    CRYSTAL_COLORS.forEach(c => {
+      if (c.src) loadImage(c.src);
+    });
+
+    function getInteriorMask(img, cacheKey) {
+      if (maskCache.has(cacheKey)) return maskCache.get(cacheKey);
+
+      const w = img.width;
+      const h = img.height;
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext("2d");
+
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const visited = new Uint8Array(w * h);
+      const stack = [0];
+      visited[0] = 1;
+
+      while (stack.length > 0) {
+        const idx = stack.pop();
+        const x = idx % w;
+        const y = (idx / w) | 0;
+
+        if (x > 0) {
+          const n = idx - 1;
+          if (!visited[n] && data[n * 4 + 3] <= 128) { visited[n] = 1; stack.push(n); }
+        }
+        if (x < w - 1) {
+          const n = idx + 1;
+          if (!visited[n] && data[n * 4 + 3] <= 128) { visited[n] = 1; stack.push(n); }
+        }
+        if (y > 0) {
+          const n = idx - w;
+          if (!visited[n] && data[n * 4 + 3] <= 128) { visited[n] = 1; stack.push(n); }
+        }
+        if (y < h - 1) {
+          const n = idx + w;
+          if (!visited[n] && data[n * 4 + 3] <= 128) { visited[n] = 1; stack.push(n); }
+        }
+      }
+
+      const maskData = ctx.createImageData(w, h);
+      for (let i = 0; i < w * h; i++) {
+        if (!visited[i]) {
+          const p = i * 4;
+          maskData.data[p] = 255;
+          maskData.data[p + 1] = 255;
+          maskData.data[p + 2] = 255;
+          maskData.data[p + 3] = 255;
+        }
+      }
+      ctx.putImageData(maskData, 0, 0);
+      maskCache.set(cacheKey, off);
+      return off;
+    }
+
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function getShadingMap(mannequinMask, mannequinShading, w, h) {
+      if (!mannequinShading) return null;
+      if (shadingStatsCache && shadingStatsCache.w === w && shadingStatsCache.h === h) {
+        return shadingStatsCache;
+      }
+
+      const maskData = mannequinMask.getContext("2d").getImageData(0, 0, w, h).data;
+      const shCanvas = document.createElement("canvas");
+      shCanvas.width = w;
+      shCanvas.height = h;
+      const shCtx = shCanvas.getContext("2d");
+      shCtx.drawImage(mannequinShading, 0, 0, w, h);
+      const shData = shCtx.getImageData(0, 0, w, h).data;
+
+      const lumMap = new Float32Array(w * h);
+      let minLum = 255;
+      let maxLum = 0;
+      let sumLum = 0;
+      let count = 0;
+
+      for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        const a = shData[p + 3] / 255;
+        const rawLum = 0.299 * shData[p] + 0.587 * shData[p + 1] + 0.114 * shData[p + 2];
+        const lum = 255 * (1 - a) + rawLum * a;
+        lumMap[i] = lum;
+
+        if (maskData[p + 3] > 128) {
+          if (lum < minLum) minLum = lum;
+          if (lum > maxLum) maxLum = lum;
+          sumLum += lum;
+          count++;
+        }
+      }
+
+      const avgLum = count > 0 ? sumLum / count : 180;
+      shadingStatsCache = {
+        w,
+        h,
+        lumMap,
+        avgLum,
+        darkSpan: Math.max(15, avgLum - minLum),
+        lightSpan: Math.max(15, maxLum - avgLum)
+      };
+      return shadingStatsCache;
+    }
+
+    function applyContourShading(maskCanvas, shadingInfo, hexColor, options = {}) {
+      const w = maskCanvas.width;
+      const h = maskCanvas.height;
+      const base = hexToRgb(hexColor);
+      const brightness = (0.299 * base.r + 0.587 * base.g + 0.114 * base.b) / 255;
+
+      // Boost shadow depth on the two lightest skin presets (#f7dfd4, #ecc4a7)
+      const isTwoLightestPresets =
+        options.warmShift &&
+        (hexColor.toLowerCase() === "#f7dfd4" || hexColor.toLowerCase() === "#ecc4a7");
+      const autoLightBoost = options.warmShift && brightness > 0.72
+        ? (brightness - 0.72) * 0.65 + (isTwoLightestPresets ? 0.08 : 0)
+        : 0;
+      const shadowDepth = Math.min(0.65, (options.shadowDepth ?? 0.36) + autoLightBoost);
+      const highlightBoost = options.highlightBoost ?? 0.30;
+      const warmShift = options.warmShift ?? false;
+
+      const out = document.createElement("canvas");
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext("2d");
+
+      if (!shadingInfo) {
+        ctx.drawImage(maskCanvas, 0, 0);
+        ctx.globalCompositeOperation = "source-in";
+        ctx.fillStyle = hexColor;
+        ctx.fillRect(0, 0, w, h);
+        return out;
+      }
+
+      const maskData = maskCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+
+      const shadowColor = warmShift
+        ? {
+            r: Math.max(0, Math.round(base.r * (1 - shadowDepth * 0.95))),
+            g: Math.max(0, Math.round(base.g * (1 - shadowDepth * 1.18))),
+            b: Math.max(0, Math.round(base.b * (1 - shadowDepth * 1.35)))
+          }
+        : {
+            r: Math.max(0, Math.round(base.r * (1 - shadowDepth * 1.15))),
+            g: Math.max(0, Math.round(base.g * (1 - shadowDepth * 1.15))),
+            b: Math.max(0, Math.round(base.b * (1 - shadowDepth * 1.05)))
+          };
+
+      const highlightColor = {
+        r: Math.min(255, Math.round(base.r + (255 - base.r) * highlightBoost)),
+        g: Math.min(255, Math.round(base.g + (255 - base.g) * (warmShift ? highlightBoost * 0.88 : highlightBoost))),
+        b: Math.min(255, Math.round(base.b + (255 - base.b) * (warmShift ? highlightBoost * 0.72 : highlightBoost)))
+      };
+
+      const resultImg = ctx.createImageData(w, h);
+      const dst = resultImg.data;
+      const { lumMap, avgLum, darkSpan, lightSpan } = shadingInfo;
+
+      for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        if (maskData[p + 3] === 0) continue;
+
+        const lum = lumMap[i];
+        let r, g, b;
+
+        if (lum < avgLum) {
+          const t = Math.min(1, (avgLum - lum) / darkSpan);
+          const curve = Math.pow(t, warmShift && brightness > 0.72 ? 0.90 : 1.12);
+          r = base.r + (shadowColor.r - base.r) * curve;
+          g = base.g + (shadowColor.g - base.g) * curve;
+          b = base.b + (shadowColor.b - base.b) * curve;
+        } else {
+          const t = Math.min(1, (lum - avgLum) / lightSpan);
+          const curve = Math.pow(t, 1.08);
+          r = base.r + (highlightColor.r - base.r) * curve;
+          g = base.g + (highlightColor.g - base.g) * curve;
+          b = base.b + (highlightColor.b - base.b) * curve;
+        }
+
+        dst[p] = Math.round(r);
+        dst[p + 1] = Math.round(g);
+        dst[p + 2] = Math.round(b);
+        dst[p + 3] = 255;
+      }
+
+      ctx.putImageData(resultImg, 0, 0);
+      return out;
+    }
+
+    /**
+     * Renders opaque nylon fabric pieces (Bodice, Collar) with soft luster or Mystique foil sheen
+     */
+    function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo) {
+      const mask = getInteriorMask(outlineImg, cacheKey);
+      const w = mask.width;
+      const h = mask.height;
+
+      const layer = document.createElement("canvas");
+      layer.width = w;
+      layer.height = h;
+      const lCtx = layer.getContext("2d");
+
+      const shadedFabric = applyContourShading(mask, shadingInfo, hexColor, {
+        shadowDepth: finish === "foil" ? 0.42 : 0.34,
+        highlightBoost: finish === "foil" ? 0.36 : 0.24,
+        warmShift: false
+      });
+      lCtx.drawImage(shadedFabric, 0, 0);
+
+      lCtx.save();
+      lCtx.globalCompositeOperation = "source-atop";
+      const grad = lCtx.createLinearGradient(w * 0.25, 0, w * 0.75, h);
+      if (finish === "foil") {
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.04)");
+        grad.addColorStop(0.42, "rgba(255, 255, 255, 0.36)");
+        grad.addColorStop(0.55, "rgba(255, 255, 255, 0.10)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0.18)");
+      } else {
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
+        grad.addColorStop(0.45, "rgba(255, 255, 255, 0.13)");
+        grad.addColorStop(0.60, "rgba(255, 255, 255, 0.02)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+      }
+      lCtx.fillStyle = grad;
+      lCtx.fillRect(0, 0, w, h);
+      lCtx.restore();
+
+      lCtx.globalCompositeOperation = "source-over";
+      lCtx.drawImage(outlineImg, 0, 0);
+
+      return layer;
+    }
+
+    /**
+     * Renders Mesh pieces (rn Silhouette + Gloves) at 85% opacity w dot texture
+     */
+    function renderMeshPiece(meshImg, cacheKey, meshHex, shadingInfo, clipMask) {
+      const w = meshImg.width;
+      const h = meshImg.height;
+      const layer = document.createElement("canvas");
+      layer.width = w;
+      layer.height = h;
+      const lCtx = layer.getContext("2d");
+
+      const rawMask = getInteriorMask(meshImg, cacheKey);
+      const rawData = rawMask.getContext("2d").getImageData(0, 0, w, h).data;
+      let filledPixels = 0;
+      for (let i = 3; i < rawData.length; i += 4) {
+        if (rawData[i] > 128) filledPixels++;
+      }
+
+      const imgData = (() => {
+        const tmp = document.createElement("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        const tCtx = tmp.getContext("2d");
+        tCtx.drawImage(meshImg, 0, 0);
+        return tCtx.getImageData(0, 0, w, h).data;
+      })();
+      let strokePixels = 0;
+      for (let i = 3; i < imgData.length; i += 4) {
+        if (imgData[i] > 128) strokePixels++;
+      }
+
+      if (filledPixels > strokePixels * 1.4) {
+        const shadedMesh = applyContourShading(rawMask, shadingInfo, meshHex, {
+          shadowDepth: 0.30,
+          highlightBoost: 0.22,
+          warmShift: true
+        });
+        lCtx.save();
+        lCtx.globalAlpha = 0.85;
+        lCtx.drawImage(shadedMesh, 0, 0);
+
+        // apply mesh "texture"
+        lCtx.globalCompositeOperation = "source-atop";
+        const pat = lCtx.createPattern(meshGrainTile, "repeat");
+        if (pat) {
+          lCtx.fillStyle = pat;
+          lCtx.fillRect(0, 0, w, h);
+        }
+
+        if (clipMask) {
+          lCtx.globalCompositeOperation = "destination-in";
+          lCtx.drawImage(clipMask, 0, 0);
+        }
+        lCtx.restore();
+      }
+
+      lCtx.globalCompositeOperation = "source-over";
+      lCtx.drawImage(meshImg, 0, 0);
+      return layer;
+    }
+
+    /**
+     * Renders the Skirt as a sheer mesh overlay on top of the leotard bottom and legs at 85% opacity
+     */
+    function renderSheerSkirtOverlay(skirtImg, cacheKey, hexColor, shadingInfo) {
+      const mask = getInteriorMask(skirtImg, cacheKey);
+      const w = mask.width;
+      const h = mask.height;
+
+      const layer = document.createElement("canvas");
+      layer.width = w;
+      layer.height = h;
+      const lCtx = layer.getContext("2d");
+
+      const shadedSkirt = applyContourShading(mask, shadingInfo, hexColor, {
+        shadowDepth: 0.28,
+        highlightBoost: 0.22,
+        warmShift: false
+      });
+
+      lCtx.save();
+      lCtx.globalAlpha = 0.85;
+      lCtx.drawImage(shadedSkirt, 0, 0);
+
+      lCtx.globalCompositeOperation = "source-atop";
+      const drapeGrad = lCtx.createLinearGradient(w * 0.2, 0, w * 0.8, 0);
+      drapeGrad.addColorStop(0.0, "rgba(0, 0, 0, 0.14)");
+      drapeGrad.addColorStop(0.25, "rgba(255, 255, 255, 0.16)");
+      drapeGrad.addColorStop(0.50, "rgba(0, 0, 0, 0.06)");
+      drapeGrad.addColorStop(0.75, "rgba(255, 255, 255, 0.16)");
+      drapeGrad.addColorStop(1.0, "rgba(0, 0, 0, 0.14)");
+      lCtx.fillStyle = drapeGrad;
+      lCtx.fillRect(0, 0, w, h);
+
+      // Subtle micro-dot mesh weave grain
+      const pat = lCtx.createPattern(meshGrainTile, "repeat");
+      if (pat) {
+        lCtx.fillStyle = pat;
+        lCtx.fillRect(0, 0, w, h);
+      }
+      lCtx.restore();
+
+      lCtx.globalAlpha = 1.0;
+      lCtx.globalCompositeOperation = "source-over";
+      lCtx.drawImage(skirtImg, 0, 0);
+
+      return layer;
+    }
+
+
+    function drawCrystal(ctx, stone) {
+      const { x, y, r, hex, ab, src } = stone;
+      const img = src ? imageCache.get(src) : null;
+
+      if (img) {
+        const diameter = r * 2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 2;
+        ctx.shadowOffsetX = 0.6;
+        ctx.shadowOffsetY = 1.0;
+        ctx.drawImage(img, x - r, y - r, diameter, diameter);
+        ctx.restore();
+        return;
+      }
+
+      // Fallback if PNG is missing
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = hex;
+      ctx.fill();
+      ctx.restore();
+    }
+
+
+
+    // =========================================================================
+    // 7. MAIN COMPOSITING RENDERER
+    // =========================================================================
+        async function renderDress() {
+      const canvas = document.getElementById("dressCanvas");
+      const ctx = canvas.getContext("2d");
+      const statusNote = document.getElementById("statusNote");
+
+      const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId);
+      const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId);
+      const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId);
+      const gloveObj = DESIGN_LAYERS.gloves.find(g => g.id === state.gloveId);
+
+      const [
+        mannequinOutline,
+        mannequinShading,
+        meshImg,
+        gloveImg,
+        bodiceImg,
+        collarImg,
+        skirtImg
+      ] = await Promise.all([
+        loadImage(DESIGN_LAYERS.mannequinOutline),
+        loadImage(DESIGN_LAYERS.mannequinShading),
+        loadImage(meshObj ? meshObj.src : null),
+        loadImage(gloveObj ? gloveObj.src : null),
+        loadImage(bodiceObj ? bodiceObj.src : null),
+        loadImage(meshObj ? meshObj.collarSrc : null),
+        loadImage(skirtObj ? skirtObj.src : null)
+      ]);
+
+      if (!mannequinOutline) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#606770";
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Waiting for mannequin_outline.png in the same folder...", canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      const w = mannequinOutline.width;
+      const h = mannequinOutline.height;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      const mannequinMask = getInteriorMask(mannequinOutline, "mannequin");
+      const shadingInfo = getShadingMap(mannequinMask, mannequinShading, w, h);
+
+      // Layer 1: Shaded skin fill + plastic highlight + mannequin_outline.png
+      const skinFill = applyContourShading(mannequinMask, shadingInfo, state.skinHex, {
+        shadowDepth: 0.38,
+        highlightBoost: 0.34,
+        warmShift: true
+      });
+      ctx.drawImage(skinFill, 0, 0);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "source-atop";
+      const plasticGrad = ctx.createLinearGradient(w * 0.32, 0, w * 0.68, 0);
+      plasticGrad.addColorStop(0.0, "rgba(255, 255, 255, 0.0)");
+      plasticGrad.addColorStop(0.45, "rgba(255, 255, 255, 0.14)");
+      plasticGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.14)");
+      plasticGrad.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+      ctx.fillStyle = plasticGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+
+      ctx.drawImage(mannequinOutline, 0, 0);
+
+      // Layer 2: Mesh Silhouette (mesh_*.png)
+      if (meshImg) {
+        const meshLayer = renderMeshPiece(
+          meshImg,
+          meshObj.src,
+          state.meshColorHex,
+          shadingInfo,
+          mannequinMask
+        );
+        ctx.drawImage(meshLayer, 0, 0);
+      }
+
+      // Layer 3: Mesh Gloves (gloves_*.png)
+      if (gloveImg) {
+        const meshGloveLayer = renderMeshPiece(
+          gloveImg,
+          gloveObj.src,
+          state.gloveColorHex,
+          shadingInfo,
+          gloveObj.id === "bell" ? null : mannequinMask
+        );
+        ctx.drawImage(meshGloveLayer, 0, 0);
+      }
+
+      // Layer 4: Opaque Nylon Bodice (bodice_*.png)
+      if (bodiceImg) {
+        const bodiceLayer = renderColoredPiece(
+          bodiceImg,
+          bodiceObj.src,
+          state.bodiceColorHex,
+          state.bodiceFinish,
+          shadingInfo
+        );
+        ctx.drawImage(bodiceLayer, 0, 0);
+      }
+
+      // Layer 5: Opaque Nylon Collar (necklines/collar_highneck.png, when High Neck is active)
+      if (collarImg) {
+        const collarLayer = renderColoredPiece(
+          collarImg,
+          meshObj.collarSrc,
+          state.bodiceColorHex,
+          state.bodiceFinish,
+          shadingInfo
+        );
+        ctx.drawImage(collarLayer, 0, 0);
+      }
+
+      // Layer 6: Sheer Mesh Skirt Overlay (skirt_*.png at 85% opacity)
+      if (skirtImg) {
+        const skirtLayer = renderSheerSkirtOverlay(
+          skirtImg,
+          skirtObj.src,
+          state.skirtColorHex,
+          shadingInfo
+        );
+        ctx.drawImage(skirtLayer, 0, 0);
+      }
+
+      // Layer 7: Placed Rhinestones / Crystals
+      if (state.stones.length > 0) {
+        state.stones.forEach(stone => drawCrystal(ctx, stone));
+      }
+
+      const parts = [
+        meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
+        bodiceObj.id !== "none" ? `${bodiceObj.label} (${state.bodiceColorName})` : "No Bodice",
+        skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
+        gloveObj.id !== "none" ? `${gloveObj.label} Gloves (${state.gloveColorName})` : null,
+        state.stones.length > 0 ? `${state.stones.length} Crystal${state.stones.length === 1 ? "" : "s"}` : null
+      ].filter(Boolean);
+
+      statusNote.textContent = parts.join(" • ");
+
+            // Update Section Header Badges
+      const skinBadge = document.getElementById("skinBadge");
+      if (skinBadge) skinBadge.textContent = state.skinHex.toUpperCase();
+
+      const meshBadge = document.getElementById("meshBadge");
+      if (meshBadge) {
+        meshBadge.textContent = meshObj.id === "none" ? "None" : `${meshObj.label} • ${state.meshColorName}`;
+        meshBadge.classList.toggle("is-none", meshObj.id === "none");
+      }
+
+      const bodiceBadge = document.getElementById("bodiceBadge");
+      if (bodiceBadge) {
+        bodiceBadge.textContent = bodiceObj.id === "none" ? "None" : `${bodiceObj.label} • ${state.bodiceColorName}`;
+        bodiceBadge.classList.toggle("is-none", bodiceObj.id === "none");
+      }
+
+      const skirtBadge = document.getElementById("skirtBadge");
+      if (skirtBadge) {
+        skirtBadge.textContent = skirtObj.id === "none" ? "None" : `${skirtObj.label} • ${state.skirtColorName}`;
+        skirtBadge.classList.toggle("is-none", skirtObj.id === "none");
+      }
+
+      const gloveBadge = document.getElementById("gloveBadge");
+      if (gloveBadge) {
+        gloveBadge.textContent = gloveObj.id === "none" ? "None" : `${gloveObj.label} • ${state.gloveColorName}`;
+        gloveBadge.classList.toggle("is-none", gloveObj.id === "none");
+      }
+
+      const stoneBadge = document.getElementById("stoneBadge");
+      if (stoneBadge) {
+        stoneBadge.textContent = `${state.stones.length} stone${state.stones.length === 1 ? "" : "s"}`;
+        stoneBadge.classList.toggle("is-none", state.stones.length === 0);
+      }
+      // Update Preview Color Chips
+      const meshChip = document.getElementById("meshColorChip");
+      if (meshChip) meshChip.style.background = state.meshColorHex;
+
+      const bodiceChip = document.getElementById("bodiceColorChip");
+      if (bodiceChip) {
+        bodiceChip.style.background = state.bodiceFinish === "foil"
+          ? `linear-gradient(135deg, ${state.bodiceColorHex} 0%, #ffffff 48%, ${state.bodiceColorHex} 100%)`
+          : state.bodiceColorHex;
+      }
+
+      const skirtChip = document.getElementById("skirtColorChip");
+      if (skirtChip) skirtChip.style.background = state.skirtColorHex;
+
+      const gloveChip = document.getElementById("gloveColorChip");
+      if (gloveChip) gloveChip.style.background = state.gloveColorHex;
+
+
+    }
+
+
+
+
+
+
+    // =========================================================================
+    // 8. UI INITIALIZATION & HORIZONTAL ICON STRIPS
+    // =========================================================================
+    function buildIconStrip(containerId, items, stateKey) {
+      const strip = document.getElementById(containerId);
+      strip.innerHTML = "";
+
+      items.forEach(item => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "icon-card" + (item.id === state[stateKey] ? " active" : "");
+        card.dataset.id = item.id;
+
+        const thumb = document.createElement("div");
+        thumb.className = "icon-thumb";
+
+        if (item.isNone) {
+          const noneImg = document.createElement("img");
+          noneImg.src = DESIGN_LAYERS.noneIconSrc;
+          noneImg.alt = "None";
+          noneImg.className = "none-icon";
+          noneImg.onerror = () => {
+            thumb.innerHTML = NONE_ICON_SVG;
+          };
+          thumb.appendChild(noneImg);
+        } else if (item.src) {
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.label;
+          if (item.thumbClass) img.className = item.thumbClass;
+          thumb.appendChild(img);
+        }
+
+        const lbl = document.createElement("span");
+        lbl.className = "icon-label";
+        lbl.textContent = item.label;
+
+        card.appendChild(thumb);
+        card.appendChild(lbl);
+
+        card.addEventListener("click", () => {
+          state[stateKey] = item.id;
+          strip.querySelectorAll(".icon-card").forEach(c => c.classList.remove("active"));
+          card.classList.add("active");
+          renderDress();
+        });
+
+        strip.appendChild(card);
+      });
+    }
+
+    function initFabricPicker({
+      selectId,
+      gridId,
+      nameLabelId,
+      hexLabelId,
+      collections,
+      collectionStateKey,
+      colorNameStateKey,
+      colorHexStateKey
+    }) {
+      const selectEl = document.getElementById(selectId);
+      const gridEl = document.getElementById(gridId);
+      const nameEl = document.getElementById(nameLabelId);
+      const hexEl = document.getElementById(hexLabelId);
+
+      Object.entries(collections).forEach(([id, col]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = col.label;
+        selectEl.appendChild(opt);
+      });
+      selectEl.value = state[collectionStateKey];
+
+      function renderSwatchesForPicker() {
+        gridEl.innerHTML = "";
+        nameEl.textContent = state[colorNameStateKey];
+        hexEl.textContent = state[colorHexStateKey];
+
+        const colors = collections[state[collectionStateKey]].colors;
+        colors.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "swatch" +
+            (c.name === state[colorNameStateKey] && c.hex === state[colorHexStateKey] ? " active" : "");
+          btn.style.backgroundColor = c.hex;
+          btn.title = `${c.name} (${c.hex})`;
+          btn.addEventListener("click", () => {
+            state[colorNameStateKey] = c.name;
+            state[colorHexStateKey] = c.hex;
+            nameEl.textContent = c.name;
+            hexEl.textContent = c.hex;
+            gridEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+            btn.classList.add("active");
+            renderDress();
+          });
+          gridEl.appendChild(btn);
+        });
+      }
+
+      selectEl.addEventListener("change", (e) => {
+        state[collectionStateKey] = e.target.value;
+        const firstColor = collections[state[collectionStateKey]].colors[0];
+        state[colorNameStateKey] = firstColor.name;
+        state[colorHexStateKey] = firstColor.hex;
+        renderSwatchesForPicker();
+        renderDress();
+      });
+
+      renderSwatchesForPicker();
+    }
+
+    function initUnifiedMeshPicker({
+      pillsId,
+      gridId,
+      nameLabelId,
+      hexLabelId,
+      colorNameStateKey,
+      colorCollectionStateKey,
+      colorHexStateKey
+    }) {
+      const pillsEl = document.getElementById(pillsId);
+      const gridEl = document.getElementById(gridId);
+      const nameEl = document.getElementById(nameLabelId);
+      const hexEl = document.getElementById(hexLabelId);
+
+      let activeFilter = "all";
+      const filters = [
+        { id: "all", label: "All" },
+        { id: "neutrals", label: "PW8 Neutrals & Skin" },
+        { id: "classic", label: "Classic" }
+      ];
+
+      function updateLabel() {
+        nameEl.textContent = `${state[colorNameStateKey]} — ${state[colorCollectionStateKey]}`;
+        hexEl.textContent = state[colorHexStateKey];
+      }
+
+      function renderSwatches() {
+        gridEl.innerHTML = "";
+        updateLabel();
+
+        const filtered = UNIFIED_MESH_COLORS.filter(
+          c => activeFilter === "all" || c.family === activeFilter
+        );
+
+        filtered.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected =
+            c.name === state[colorNameStateKey] &&
+            c.collection === state[colorCollectionStateKey];
+          btn.className = "swatch" + (isSelected ? " active" : "");
+          btn.style.backgroundColor = c.hex;
+          btn.title = `${c.name} — ${c.collection} (${c.hex})`;
+
+          btn.addEventListener("click", () => {
+            state[colorNameStateKey] = c.name;
+            state[colorCollectionStateKey] = c.collection;
+            state[colorHexStateKey] = c.hex;
+            updateLabel();
+            gridEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+            btn.classList.add("active");
+            renderDress();
+          });
+          gridEl.appendChild(btn);
+        });
+      }
+
+      const matchBtn = pillsEl.querySelector(".match-skin-btn");
+      filters.forEach(f => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill" + (f.id === activeFilter ? " active" : "");
+        pill.textContent = f.label;
+        pill.addEventListener("click", () => {
+          activeFilter = f.id;
+          pillsEl.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderSwatches();
+        });
+        if (matchBtn) {
+          pillsEl.insertBefore(pill, matchBtn);
+        } else {
+          pillsEl.appendChild(pill);
+        }
+      });
+
+      renderSwatches();
+    }
+
+
+
+
+    function initUnifiedBodicePicker() {
+      const pillsEl = document.getElementById("bodiceFilterPills");
+      const gridEl = document.getElementById("bodiceSwatchGrid");
+      const nameEl = document.getElementById("bodiceColorName");
+      const hexEl = document.getElementById("bodiceColorHex");
+
+      let activeFilter = "all";
+      const filters = [
+        { id: "all", label: "All" },
+        { id: "classic", label: "NTL1 Classic" },
+        { id: "neutrals", label: "NTL1 Neutrals" },
+        { id: "foil", label: "Mystique Foil" }
+      ];
+
+      function updateLabel() {
+        nameEl.textContent = `${state.bodiceColorName} — ${state.bodiceCollectionName}`;
+        hexEl.textContent = state.bodiceColorHex;
+      }
+
+      function renderSwatches() {
+        gridEl.innerHTML = "";
+        updateLabel();
+
+        const filtered = UNIFIED_BODICE_COLORS.filter(
+          c => activeFilter === "all" || c.family === activeFilter
+        );
+
+        filtered.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected =
+            c.name === state.bodiceColorName &&
+            c.collection === state.bodiceCollectionName;
+          btn.className = "swatch" + (isSelected ? " active" : "");
+          btn.style.background = c.finish === "foil"
+            ? `linear-gradient(135deg, ${c.hex} 0%, #ffffff 48%, ${c.hex} 100%)`
+            : c.hex;
+          btn.title = `${c.name} — ${c.collection} (${c.hex})`;
+
+          btn.addEventListener("click", () => {
+            state.bodiceColorName = c.name;
+            state.bodiceCollectionName = c.collection;
+            state.bodiceFinish = c.finish;
+            state.bodiceColorHex = c.hex;
+            updateLabel();
+            gridEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+            btn.classList.add("active");
+            renderDress();
+          });
+          gridEl.appendChild(btn);
+        });
+      }
+
+      filters.forEach(f => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill" + (f.id === activeFilter ? " active" : "");
+        pill.textContent = f.label;
+        pill.addEventListener("click", () => {
+          activeFilter = f.id;
+          pillsEl.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderSwatches();
+        });
+        pillsEl.appendChild(pill);
+      });
+
+      renderSwatches();
+    }
+
+            function initUI() {
+      const skinPresetsEl = document.getElementById("skinPresets");
+      const skinCustomDot = document.getElementById("skinCustomDot");
+      const skinColorInput = document.getElementById("skinColorInput");
+      const skinHexLabel = document.getElementById("skinHexLabel");
+
+      SKIN_PRESETS.forEach(hex => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "skin-btn" + (hex === state.skinHex ? " active" : "");
+        btn.style.backgroundColor = hex;
+        btn.title = hex;
+        btn.addEventListener("click", () => {
+          state.skinHex = hex;
+          skinColorInput.value = hex;
+          skinHexLabel.textContent = hex;
+          document.querySelectorAll(".skin-btn").forEach(b => b.classList.remove("active"));
+          skinCustomDot.classList.remove("active");
+          btn.classList.add("active");
+          renderDress();
+        });
+        skinPresetsEl.insertBefore(btn, skinCustomDot);
+      });
+
+      skinColorInput.addEventListener("input", (e) => {
+        state.skinHex = e.target.value;
+        skinHexLabel.textContent = state.skinHex;
+        document.querySelectorAll(".skin-btn").forEach(b => b.classList.remove("active"));
+        skinCustomDot.classList.add("active");
+        renderDress();
+      });
+
+      // Horizontal Icon Strips
+      buildIconStrip("meshIconStrip", DESIGN_LAYERS.meshNecklines, "meshId");
+      buildIconStrip("bodiceIconStrip", DESIGN_LAYERS.bodices, "bodiceId");
+      buildIconStrip("skirtIconStrip", DESIGN_LAYERS.skirtHems, "skirtId");
+      buildIconStrip("gloveIconStrip", DESIGN_LAYERS.gloves, "gloveId");
+
+      // Unified Mesh & Bodice Pickers
+      initUnifiedMeshPicker({
+        pillsId: "meshFilterPills",
+        gridId: "meshSwatchGrid",
+        nameLabelId: "meshColorName",
+        hexLabelId: "meshColorHex",
+        colorNameStateKey: "meshColorName",
+        colorCollectionStateKey: "meshCollectionName",
+        colorHexStateKey: "meshColorHex"
+      });
+
+      initUnifiedBodicePicker();
+
+      initUnifiedMeshPicker({
+        pillsId: "skirtFilterPills",
+        gridId: "skirtSwatchGrid",
+        nameLabelId: "skirtColorName",
+        hexLabelId: "skirtColorHex",
+        colorNameStateKey: "skirtColorName",
+        colorCollectionStateKey: "skirtCollectionName",
+        colorHexStateKey: "skirtColorHex"
+      });
+
+      initUnifiedMeshPicker({
+        pillsId: "gloveFilterPills",
+        gridId: "gloveSwatchGrid",
+        nameLabelId: "gloveColorName",
+        hexLabelId: "gloveColorHex",
+        colorNameStateKey: "gloveColorName",
+        colorCollectionStateKey: "gloveCollectionName",
+        colorHexStateKey: "gloveColorHex"
+      });
+
+      // Download PNG
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        const canvas = document.getElementById("dressCanvas");
+        const link = document.createElement("a");
+        link.download = `skating-dress-${state.bodiceId}-${state.meshId}-${state.bodiceColorName.toLowerCase().replace(/\s+/g, "-")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      // Zoom & Pan Controls
+      const viewportEl = document.getElementById("canvasViewport");
+      const canvasEl = document.getElementById("dressCanvas");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const zoomResetBtn = document.getElementById("zoomResetBtn");
+      const zoomLevelLabel = document.getElementById("zoomLevelLabel");
+
+      function applyCanvasTransform() {
+        canvasEl.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        zoomLevelLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function setZoom(nextZoom) {
+        state.zoom = Math.min(4.0, Math.max(1.0, nextZoom));
+        if (state.zoom === 1.0) {
+          state.panX = 0;
+          state.panY = 0;
+        }
+        applyCanvasTransform();
+      }
+
+      zoomInBtn.addEventListener("click", () => setZoom(state.zoom + 0.35));
+      zoomOutBtn.addEventListener("click", () => setZoom(state.zoom - 0.35));
+      zoomResetBtn.addEventListener("click", () => setZoom(1.0));
+
+      viewportEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        setZoom(state.zoom + delta);
+      }, { passive: false });
+
+      let spacePressed = false;
+      let isPanning = false;
+      let panStartX = 0;
+      let panStartY = 0;
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+          spacePressed = true;
+          viewportEl.style.cursor = "grab";
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "Space") {
+          spacePressed = false;
+          isPanning = false;
+          viewportEl.style.cursor = "";
+        }
+      });
+
+      viewportEl.addEventListener("contextmenu", (e) => {
+        if (state.zoom > 1) e.preventDefault();
+      });
+
+            // Stoning Tray & Builder Controls
+         // Stoning Tray & Builder Controls
+      const drawToggleBtn = document.getElementById("stoneDrawToggleBtn");
+      const modeEraseBtn = document.getElementById("stoneModeEraseBtn");
+      const undoBtn = document.getElementById("stoneUndoBtn");
+      const clearBtn = document.getElementById("stoneClearBtn");
+
+      const stoneTrayEl = document.getElementById("stoneTray");
+      const stoneTallyEl = document.getElementById("stoneTallyList");
+      const builderDrawerEl = document.getElementById("stoneBuilderDrawer");
+      const stonePillsEl = document.getElementById("stoneFilterPills");
+      const stoneGrid = document.getElementById("stoneSwatchGrid");
+      const builderNameEl = document.getElementById("builderStoneName");
+      const builderMetaEl = document.getElementById("builderStoneMeta");
+      const stoneCountEl = document.getElementById("stoneCountLabel");
+
+      function getActiveTrayItem() {
+        return state.stoneTray.find(item => item.id === state.activeTrayId) || state.stoneTray[0] || null;
+      }
+
+      function renderStoneTally() {
+        if (!stoneTallyEl) return;
+        stoneTallyEl.innerHTML = "";
+
+        // Group placed stones by Name + Size
+        const counts = new Map();
+        state.stones.forEach(s => {
+          const key = `${s.name} (${s.sizeLabel})`;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+
+        counts.forEach((count, label) => {
+          const item = document.createElement("span");
+          item.textContent = `• ${label}: ${count}`;
+          stoneTallyEl.appendChild(item);
+        });
+      }
+
+      function renderStoneTray() {
+        stoneTrayEl.innerHTML = "";
+
+        state.stoneTray.forEach(item => {
+          const placedCount = state.stones.filter(
+            s => s.name === item.name && s.sizeLabel === item.sizeLabel
+          ).length;
+
+          const gemBtn = document.createElement("div");
+          gemBtn.className = "tray-gem-btn" + (item.id === state.activeTrayId ? " active" : "");
+          gemBtn.title = `${item.name} (${item.sizeLabel}) — ${placedCount} placed`;
+
+          if (item.src) {
+            const img = document.createElement("img");
+            img.src = item.src;
+            img.alt = item.name;
+            img.onerror = () => {
+              img.remove();
+              gemBtn.style.backgroundColor = item.hex;
+            };
+            gemBtn.appendChild(img);
+          } else {
+            gemBtn.style.backgroundColor = item.hex;
+          }
+
+          // Compact size badge (16 / 20 / 30)
+          const sizeBadge = document.createElement("span");
+          sizeBadge.className = "tray-size-tag";
+          sizeBadge.textContent = item.sizeLabel.replace("SS", "");
+          gemBtn.appendChild(sizeBadge);
+
+          // Hover remove button
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "tray-gem-remove";
+          removeBtn.title = `Remove ${item.name} (${item.sizeLabel}) from tray`;
+          removeBtn.textContent = "×";
+
+                    removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const removedIdx = state.stoneTray.findIndex(t => t.id === item.id);
+            state.stoneTray = state.stoneTray.filter(t => t.id !== item.id);
+
+            if (state.activeTrayId === item.id) {
+              const nextItem = state.stoneTray[removedIdx] || state.stoneTray[removedIdx - 1] || null;
+              state.activeTrayId = nextItem ? nextItem.id : null;
+            }
+            renderStoneTray();
+          });
+
+
+          gemBtn.appendChild(removeBtn);
+
+          gemBtn.addEventListener("click", () => {
+            state.activeTrayId = item.id;
+            renderStoneTray();
+            setStoneTool("place");
+          });
+
+          stoneTrayEl.appendChild(gemBtn);
+        });
+
+        // "+ Add Stone" pill at the end of the tray
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "tray-add-btn";
+        addBtn.textContent = builderDrawerEl.classList.contains("open") ? "-" : "+";
+        addBtn.addEventListener("click", () => {
+          builderDrawerEl.classList.toggle("open");
+          renderStoneTray();
+        });
+        stoneTrayEl.appendChild(addBtn);
+
+        renderStoneTally();
+                const activeLabelEl = document.getElementById("activeTrayLabel");
+        if (activeLabelEl) {
+          const activeItem = getActiveTrayItem();
+          activeLabelEl.textContent = activeItem
+            ? `${activeItem.name}`
+            : "None selected";
+        }
+
+      }
+
+      function updateStoneCount() {
+        stoneCountEl.textContent = `${state.stones.length} stone${state.stones.length === 1 ? "" : "s"}`;
+        renderStoneTray();
+      }
+
+      function setStoneTool(mode) {
+        state.stoneTool = mode;
+        drawToggleBtn.classList.remove("active");
+        modeEraseBtn.classList.remove("erase-active");
+        canvasEl.classList.remove("stoning-cursor", "eraser-cursor");
+
+        if (mode === "place") {
+          drawToggleBtn.classList.add("active");
+          drawToggleBtn.textContent = "✓ Done";
+          canvasEl.classList.add("stoning-cursor");
+          builderDrawerEl.classList.remove("open");
+          renderStoneTray();
+        } else if (mode === "erase") {
+          drawToggleBtn.textContent = "+ Draw";
+          modeEraseBtn.classList.add("erase-active");
+          canvasEl.classList.add("eraser-cursor");
+        } else {
+          drawToggleBtn.textContent = "+ Draw";
+        }
+      }
+
+      // Single toggle button: "+ Draw" <-> "✓ Done"
+      drawToggleBtn.addEventListener("click", () => {
+        if (state.stoneTool === "place") {
+          setStoneTool("off");
+          return;
+        }
+        if (!getActiveTrayItem()) {
+          builderDrawerEl.classList.add("open");
+          renderStoneTray();
+          return;
+        }
+        setStoneTool("place");
+      });
+
+      modeEraseBtn.addEventListener("click", () => {
+        setStoneTool(state.stoneTool === "erase" ? "off" : "erase");
+      });
+
+      undoBtn.addEventListener("click", () => {
+        if (state.stoneHistory.length === 0) return;
+        state.stones = state.stoneHistory.pop();
+        updateStoneCount();
+        renderDress();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (state.stones.length === 0) return;
+        state.stoneHistory.push([...state.stones]);
+        state.stones = [];
+        updateStoneCount();
+        renderDress();
+      });
+
+      // Builder Size Pills
+      document.querySelectorAll("#stoneSizeGroup .size-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.builderStone.r = parseFloat(btn.dataset.radius);
+          state.builderStone.sizeLabel = btn.dataset.size;
+          document.querySelectorAll("#stoneSizeGroup .size-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      // Confirm "+ Add to Tray"
+
+
+      // Builder Crystal Swatches + Filter Pills
+      let activeStoneFilter = "all";
+
+      function renderCrystalSwatches() {
+        stoneGrid.innerHTML = "";
+        const filteredCrystals = CRYSTAL_COLORS.filter(c => {
+          if (activeStoneFilter === "standard") return !c.ab;
+          if (activeStoneFilter === "ab") return c.ab;
+          return true;
+        });
+
+        filteredCrystals.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stone-swatch" + (c.name === state.builderStone.name ? " active" : "");
+          btn.title = `${c.name} (${c.family}${c.ab ? " • AB" : ""})`;
+
+          if (c.src) {
+            const img = document.createElement("img");
+            img.src = c.src;
+            img.alt = c.name;
+            img.style.width = "100%";
+            img.style.height = "100%";
+            img.style.objectFit = "contain";
+            img.style.display = "block";
+            img.onerror = () => {
+              img.remove();
+              btn.style.backgroundColor = c.hex;
+            };
+            btn.appendChild(img);
+          } else {
+            btn.style.backgroundColor = c.hex;
+          }
+
+                    btn.addEventListener("click", () => {
+            state.builderStone.name = c.name;
+            state.builderStone.family = c.family;
+            state.builderStone.hex = c.hex;
+            state.builderStone.ab = c.ab;
+            state.builderStone.src = c.src;
+            builderNameEl.textContent = c.name;
+            builderMetaEl.textContent = `${c.family}${c.ab ? " • AB" : ""}`;
+
+            // Add directly to tray (or select existing if same color + size is already there)
+            const existing = state.stoneTray.find(
+              item => item.name === c.name && item.sizeLabel === state.builderStone.sizeLabel
+            );
+
+            if (existing) {
+              state.activeTrayId = existing.id;
+            } else {
+              const newId = `tray-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+              state.stoneTray.push({
+                id: newId,
+                name: c.name,
+                sizeLabel: state.builderStone.sizeLabel,
+                r: state.builderStone.r,
+                hex: c.hex,
+                ab: c.ab,
+                src: c.src
+              });
+              state.activeTrayId = newId;
+            }
+
+            stoneGrid.querySelectorAll(".stone-swatch").forEach(s => s.classList.remove("active"));
+            btn.classList.add("active");
+
+            // Re-render tray while keeping the builder drawer open
+            renderStoneTray();
+          });
+
+
+          stoneGrid.appendChild(btn);
+        });
+      }
+
+      [
+        { id: "all", label: "All Stones" },
+        { id: "standard", label: "Standard" },
+        { id: "ab", label: "AB Finish" }
+      ].forEach(f => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill" + (f.id === activeStoneFilter ? " active" : "");
+        pill.textContent = f.label;
+        pill.addEventListener("click", () => {
+          activeStoneFilter = f.id;
+          stonePillsEl.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderCrystalSwatches();
+        });
+        stonePillsEl.appendChild(pill);
+      });
+renderCrystalSwatches();
+      renderStoneTray();
+
+      function getCanvasCoords(e) {
+        const rect = canvasEl.getBoundingClientRect();
+        const scaleX = canvasEl.width / rect.width;
+        const scaleY = canvasEl.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      function eraseAt(pt) {
+        const activeStone = getActiveTrayItem();
+        const hitRadius = Math.max(9, (activeStone ? activeStone.r : 4.5) * 2.1);
+        const beforeCount = state.stones.length;
+        const remaining = state.stones.filter(s => Math.hypot(s.x - pt.x, s.y - pt.y) > hitRadius);
+        if (remaining.length !== beforeCount) {
+          state.stoneHistory.push([...state.stones]);
+          state.stones = remaining;
+          updateStoneCount();
+          renderDress();
+        }
+      }
+
+      let isDraggingStones = false;
+      let lastPlacedPt = null;
+
+      viewportEl.addEventListener("pointerdown", (e) => {
+        if (spacePressed || e.button === 1 || e.button === 2 || (state.stoneTool === "off" && state.zoom > 1)) {
+          isPanning = true;
+          panStartX = e.clientX - state.panX;
+          panStartY = e.clientY - state.panY;
+          viewportEl.style.cursor = "grabbing";
+          return;
+        }
+
+        if (state.stoneTool === "off") return;
+        const pt = getCanvasCoords(e);
+
+        if (state.stoneTool === "erase") {
+          isDraggingStones = true;
+          eraseAt(pt);
+          return;
+        }
+
+        if (state.stoneTool === "place") {
+          const activeStone = getActiveTrayItem();
+          if (!activeStone) return;
+          isDraggingStones = true;
+          state.stoneHistory.push([...state.stones]);
+          state.stones.push({
+            x: pt.x,
+            y: pt.y,
+            name: activeStone.name,
+            sizeLabel: activeStone.sizeLabel,
+            r: activeStone.r,
+            hex: activeStone.hex,
+            ab: activeStone.ab,
+            src: activeStone.src
+          });
+          lastPlacedPt = pt;
+          updateStoneCount();
+          renderDress();
+        }
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (isPanning) {
+          state.panX = e.clientX - panStartX;
+          state.panY = e.clientY - panStartY;
+          applyCanvasTransform();
+          return;
+        }
+
+        if (!isDraggingStones || state.stoneTool === "off") return;
+        const pt = getCanvasCoords(e);
+
+        if (state.stoneTool === "erase") {
+          eraseAt(pt);
+          return;
+        }
+
+        if (state.stoneTool === "place" && lastPlacedPt) {
+          const activeStone = getActiveTrayItem();
+          if (!activeStone) return;
+
+          const minSpacing = activeStone.r * 2.8;
+          if (Math.hypot(pt.x - lastPlacedPt.x, pt.y - lastPlacedPt.y) >= minSpacing) {
+            state.stones.push({
+              x: pt.x,
+              y: pt.y,
+              name: activeStone.name,
+              sizeLabel: activeStone.sizeLabel,
+              r: activeStone.r,
+              hex: activeStone.hex,
+              ab: activeStone.ab,
+              src: activeStone.src
+            });
+            lastPlacedPt = pt;
+            updateStoneCount();
+            renderDress();
+          }
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        isPanning = false;
+        isDraggingStones = false;
+        lastPlacedPt = null;
+        viewportEl.style.cursor = spacePressed ? "grab" : "";
+      });
+
+      // Collapsible Color Drawers
+      document.querySelectorAll(".color-bar-toggle").forEach(toggleBtn => {
+        toggleBtn.addEventListener("click", () => {
+          const drawer = document.getElementById(toggleBtn.dataset.drawer);
+          const actionSpan = toggleBtn.querySelector(".color-bar-action");
+          if (!drawer) return;
+          const isOpen = drawer.classList.toggle("open");
+          if (actionSpan) actionSpan.textContent = isOpen ? "Done ▴" : "Change ▾";
+        });
+      });
+
+      // 1-Click "Match Skin" for Mesh Silhouette, Skirt, and Gloves
+      function findClosestPW8Mesh(targetHex) {
+        const target = hexToRgb(targetHex);
+        const neutrals = UNIFIED_MESH_COLORS.filter(c => c.collection === "PW8 Neutrals");
+        let best = neutrals[0];
+        let minDist = Infinity;
+
+        neutrals.forEach(c => {
+          const rgb = hexToRgb(c.hex);
+          const dist = Math.hypot(rgb.r - target.r, rgb.g - target.g, rgb.b - target.b);
+          if (dist < minDist) {
+            minDist = dist;
+            best = c;
+          }
+        });
+        return best;
+      }
+
+      document.querySelectorAll(".match-skin-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const match = findClosestPW8Mesh(state.skinHex);
+          const target = btn.dataset.matchTarget;
+
+          if (target === "mesh") {
+            state.meshColorName = match.name;
+            state.meshCollectionName = match.collection;
+            state.meshColorHex = match.hex;
+            document.getElementById("meshColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("meshColorHex").textContent = match.hex;
+          } else if (target === "skirt") {
+            state.skirtColorName = match.name;
+            state.skirtCollectionName = match.collection;
+state.skirtColorHex = match.hex;
+document.getElementById("skirtColorName").textContent = `${match.name} — ${match.collection}`;
+
+document.getElementById("skirtColorHex").textContent = match.hex;
+} else if (target === "glove") {
+state.gloveColorName = match.name;
+state.gloveCollectionName = match.collection;
+state.gloveColorHex = match.hex;
+document.getElementById("gloveColorName").textContent = `${match.name} — ${match.collection}`;
+document.getElementById("gloveColorHex").textContent = match.hex;
+}
+renderDress();
+});
+});
+// Reset All Button
+const resetAllBtn = document.getElementById("resetAllBtn");
+if (resetAllBtn) {
+resetAllBtn.addEventListener("click", () => {
+state.skinHex = "#e0ac69";
+state.meshId = "tank";
+state.meshCollectionName = "PW8 Neutrals";
+state.meshColorName = "Honey Beige";
+state.meshColorHex = "#d6a67e";
+state.bodiceId = "sweetheart";
+state.bodiceCollectionName = "NTL1 Classic";
+state.bodiceFinish = "matte";
+state.bodiceColorName = "Real Royal";
+state.bodiceColorHex = "#1e50ff";
+state.skirtId = "none";
+state.skirtCollectionName = "Classic";
+state.skirtColorName = "Real Royal";
+state.skirtColorHex = "#1e50ff";
+state.gloveId = "none";
+state.gloveCollectionName = "Classic";
+state.gloveColorName = "Real Royal";
+state.gloveColorHex = "#1e50ff";
+state.stones = [];
+state.stoneHistory = [];
+updateStoneCount();
+setZoom(1.0);
+skinColorInput.value = state.skinHex;
+skinHexLabel.textContent = state.skinHex;
+document.querySelectorAll(".skin-btn").forEach(b => {
+b.classList.toggle("active", b.title === state.skinHex);
+});
+skinCustomDot.classList.remove("active");
+const activeIds = {
+meshIconStrip: state.meshId,
+bodiceIconStrip: state.bodiceId,
+skirtIconStrip: state.skirtId,
+gloveIconStrip: state.gloveId
+};
+Object.entries(activeIds).forEach(([stripId, activeId]) => {
+const strip = document.getElementById(stripId);
+if (!strip) return;
+strip.querySelectorAll(".icon-card").forEach(card => {
+card.classList.toggle("active", card.dataset.id === activeId);
+});
+});
+
+document.getElementById("meshColorName").textContent = "Honey Beige — PW8 Neutrals";
+document.getElementById("meshColorHex").textContent = "#d6a67e";
+document.getElementById("bodiceColorName").textContent = "Real Royal — NTL1 Classic";
+document.getElementById("bodiceColorHex").textContent = "#1e50ff";
+document.getElementById("skirtColorName").textContent = "Real Royal — Classic";
+document.getElementById("skirtColorHex").textContent = "#1e50ff";
+document.getElementById("gloveColorName").textContent = "Real Royal — Classic";
+document.getElementById("gloveColorHex").textContent = "#1e50ff";
+renderDress();
+});
+}
+renderDress();
+}
+
+
+
+    initUI();
+  </script>
+</body>
+</html>

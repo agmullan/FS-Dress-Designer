@@ -1130,6 +1130,22 @@ cursor: pointer;
       text-overflow: ellipsis;
       max-width: 220px;
     }
+    .match-dress-btn {
+      padding: 3px 8px;
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .match-dress-btn:hover {
+      border-color: var(--accent);
+      background: #e1e8f2;
+    }
 
   </style>
 </head>
@@ -1251,12 +1267,13 @@ cursor: pointer;
           </span>
           <span class="color-bar-action">Change ▾</span>
         </button>
-        <div class="color-drawer" id="skirtColorDrawer">
+                <div class="color-drawer" id="skirtColorDrawer">
           <div class="filter-pills" id="skirtFilterPills">
-            <button type="button" class="match-skin-btn" data-match-target="skirt">Match Skin</button>
+            <button type="button" class="match-dress-btn" data-match-target="skirt">Match Dress</button>
           </div>
           <div class="swatch-grid" id="skirtSwatchGrid"></div>
         </div>
+
       </div>
 
 
@@ -1278,12 +1295,13 @@ cursor: pointer;
           </span>
           <span class="color-bar-action">Change ▾</span>
         </button>
-        <div class="color-drawer" id="gloveColorDrawer">
+                <div class="color-drawer" id="gloveColorDrawer">
           <div class="filter-pills" id="gloveFilterPills">
-            <button type="button" class="match-skin-btn" data-match-target="glove">Match Skin</button>
+            <button type="button" class="match-dress-btn" data-match-target="glove">Match Dress</button>
           </div>
           <div class="swatch-grid" id="gloveSwatchGrid"></div>
         </div>
+
       </div>
 
 
@@ -2712,7 +2730,7 @@ colors: [
         });
       }
 
-      const matchBtn = pillsEl.querySelector(".match-skin-btn");
+            const matchBtn = pillsEl.querySelector(".match-skin-btn, .match-dress-btn");
       filters.forEach(f => {
         const pill = document.createElement("button");
         pill.type = "button";
@@ -2730,6 +2748,8 @@ colors: [
           pillsEl.appendChild(pill);
         }
       });
+
+
 
       renderSwatches();
     }
@@ -3401,6 +3421,72 @@ document.getElementById("gloveColorHex").textContent = match.hex;
 renderDress();
 });
 });
+
+            // 1-Click "Match Dress" for Skirt and Gloves (finds closest Power Mesh to active Bodice color)
+      function findClosestAnyMesh(targetHex) {
+        const target = hexToRgb(targetHex);
+        let best = UNIFIED_MESH_COLORS[0];
+        let minDist = Infinity;
+
+        UNIFIED_MESH_COLORS.forEach(c => {
+          const rgb = hexToRgb(c.hex);
+          const dist = Math.hypot(rgb.r - target.r, rgb.g - target.g, rgb.b - target.b);
+          if (dist < minDist) {
+            minDist = dist;
+            best = c;
+          }
+        });
+        return best;
+      }
+
+      document.querySelectorAll(".match-dress-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const match = findClosestAnyMesh(state.bodiceColorHex);
+          const target = btn.dataset.matchTarget;
+
+          if (target === "skirt") {
+            state.skirtColorName = match.name;
+            state.skirtCollectionName = match.collection;
+            state.skirtColorHex = match.hex;
+            document.getElementById("skirtColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("skirtColorHex").textContent = match.hex;
+          } else if (target === "glove") {
+            state.gloveColorName = match.name;
+            state.gloveCollectionName = match.collection;
+            state.gloveColorHex = match.hex;
+            document.getElementById("gloveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("gloveColorHex").textContent = match.hex;
+          }
+
+          renderDress();
+        });
+      });
+
+      // Close any open color picker drawer (or stone builder drawer) when clicking outside of it
+      document.addEventListener("click", (e) => {
+        document.querySelectorAll(".color-drawer.open").forEach(drawer => {
+          // Check if click happened inside the drawer itself
+          if (drawer.contains(e.target)) return;
+
+          // Check if click happened on the button that toggles this drawer
+          const toggleBtn = document.querySelector(`.color-bar-toggle[data-drawer="${drawer.id}"]`);
+          if (toggleBtn && toggleBtn.contains(e.target)) return;
+
+          // For the stone builder drawer, also ignore clicks on "+ Add Stone"
+          if (drawer.id === "stoneBuilderDrawer" && e.target.closest(".tray-add-btn")) return;
+
+          drawer.classList.remove("open");
+          if (toggleBtn) {
+            const actionSpan = toggleBtn.querySelector(".color-bar-action");
+            if (actionSpan) actionSpan.textContent = "Change ▾";
+          }
+          if (drawer.id === "stoneBuilderDrawer") {
+            renderStoneTray();
+          }
+        });
+      });
+
+
 // Reset All Button
 const resetAllBtn = document.getElementById("resetAllBtn");
 if (resetAllBtn) {

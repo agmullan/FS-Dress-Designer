@@ -4602,14 +4602,15 @@ function syncAllUIState() {
 
   if (state.meshId === "none") state.meshSleeveId = "none";
 
-  const activeIds = {
-    meshIconStrip: state.meshId,
-    meshSleeveStrip: state.meshSleeveId,
-    bodiceIconStrip: state.bodiceId,
-    skirtWaistStrip: state.skirtWaistId,
-    skirtIconStrip: state.skirtId,
-    gloveIconStrip: state.gloveId
-  };
+const activeIds = {
+  meshIconStrip: state.meshId,
+  meshSleeveStrip: state.meshSleeveId,
+  bodiceIconStrip: state.bodiceId,
+  skirtWaistStrip: state.skirtWaistId,
+  skirtIconStrip: state.skirtId,
+  gloveLengthStrip: state.gloveLengthId,
+  gloveHandStrip: state.gloveHandId
+};
 
   Object.entries(activeIds).forEach(([stripId, activeId]) => {
     const strip = document.getElementById(stripId);
@@ -4668,6 +4669,11 @@ if (resetAllBtn) {
     if (typeof updateStoneCount === "function") updateStoneCount();
     setZoom(1.0);
 
+    state.gloveLengthId = "none";
+state.gloveHandId = "none";
+state.gloveId = "none"; // keep if any legacy UI references it
+
+
     syncAllUIState();
     renderDress();
   });
@@ -4690,6 +4696,14 @@ if (randomizeBtn) {
     if (bodicePick.backs && bodicePick.backs.length > 0) {
       state.backBodiceId = pick(bodicePick.backs);
     }
+
+    if (Math.random() < 0.35) {
+  state.gloveLengthId = pickActive(DESIGN_LAYERS.meshSleeves).id;
+  state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
+} else {
+  state.gloveLengthId = "none";
+  state.gloveHandId = "none";
+}
 
     state.skirtWaistId = pick(DESIGN_LAYERS.skirtWaists).id;
     state.skirtId = pick(DESIGN_LAYERS.skirtHems).id;

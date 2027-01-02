@@ -1559,17 +1559,38 @@ cursor: pointer;
     <!-- 3-Tab Navigation -->
     <div class="sidebar-tabs" id="sidebarTabs">
       <button type="button" class="sidebar-tab-btn active" data-tab="tabDress">1. Dress</button>
-      <button type="button" class="sidebar-tab-btn" data-tab="tabStoning">2. Stoning</button>
+      <button type="button" class="sidebar-tab-btn" data-tab="tabAccessories">2. Accessories</button>
+      <button type="button" class="sidebar-tab-btn" data-tab="tabStoning">3. Stoning</button>
       <button type="button" class="sidebar-tab-btn" data-tab="tabMaterials">Materials</button>
     </div>
 
     <!-- TAB 1: DRESS & COLORS -->
     <div class="tab-panel active" id="tabDress">
 
-      <!-- Mesh Silhouette -->
+
+      <!-- bodice and neckline -->
       <div class="control-group">
         <div class="section-header">
-          <h2>Mesh Silhouette</h2>
+          <h2>Bodice & Neckline</h2>
+          <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="bodiceColorDrawer" title="Change main fabric">
+            <span class="color-chip-preview" id="bodiceColorChip" style="background: #1e50ff;"></span>
+            <span class="pill-color-text" id="bodiceColorName">Real Royal</span>
+            <span class="pill-caret color-bar-action">▾</span>
+          </button>
+        </div>
+        <div class="color-drawer" id="bodiceColorDrawer">
+          <div class="filter-pills" id="bodiceFilterPills"></div>
+          <div class="swatch-grid" id="bodiceSwatchGrid"></div>
+        </div>
+        <div class="icon-strip" id="bodiceIconStrip"></div>
+        <div class="back-style-row" id="backStyleRow"></div>
+        <span class="hex-hidden" id="bodiceColorHex">#1e50ff</span>
+
+      </div>
+       <!-- illusion mesh -->
+      <div class="control-group">
+        <div class="section-header">
+          <h2>Illusion Mesh</h2>
           <div class="header-controls">
             <button type="button" class="match-skin-btn" data-match-target="mesh" title="Match closest PW8 Neutral to skin tone">Match Skin</button>
             <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="meshColorDrawer" title="Change mesh shade">
@@ -1586,59 +1607,58 @@ cursor: pointer;
         <div class="icon-strip" id="meshIconStrip"></div>
         <span class="hex-hidden" id="meshColorHex">#d6a67e</span>
 
-<div class="icon-strip" id="meshSleeveStrip"></div>
       </div>
-
-
-
-      <!-- Neckline -->
-      <div class="control-group">
+       <!-- sleeves -->
+      <div class="control-group" id="sleevesControlGroup">
         <div class="section-header">
-          <h2>Neckline</h2>
-          <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="bodiceColorDrawer" title="Change main fabric">
-            <span class="color-chip-preview" id="bodiceColorChip" style="background: #1e50ff;"></span>
-            <span class="pill-color-text" id="bodiceColorName">Real Royal</span>
-            <span class="pill-caret color-bar-action">▾</span>
-          </button>
+          <h2>Sleeves</h2>
+          <div class="header-controls">
+            <button type="button" class="match-skin-btn" data-match-target="sleeve" title="Match closest PW8 Neutral to skin tone">Match Skin</button>
+            <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="sleeveColorDrawer" title="Change sleeve mesh shade">
+              <span class="color-chip-preview" id="sleeveColorChip" style="background: #d6a67e;"></span>
+              <span class="pill-color-text" id="sleeveColorName">Honey Beige</span>
+              <span class="pill-caret color-bar-action">▾</span>
+            </button>
+          </div>
         </div>
-        <div class="color-drawer" id="bodiceColorDrawer">
-          <div class="filter-pills" id="bodiceFilterPills"></div>
-          <div class="swatch-grid" id="bodiceSwatchGrid"></div>
+        <div class="color-drawer" id="sleeveColorDrawer">
+          <div class="filter-pills" id="sleeveFilterPills"></div>
+          <div class="swatch-grid" id="sleeveSwatchGrid"></div>
         </div>
-        <div class="icon-strip" id="bodiceIconStrip"></div>
-        <div class="back-style-row" id="backStyleRow"></div>
-        <span class="hex-hidden" id="bodiceColorHex">#1e50ff</span>
 
+        <div class="icon-strip" id="meshSleeveStrip"></div>
+        <span class="hex-hidden" id="sleeveColorHex">#d6a67e</span>
       </div>
 
-      <!-- Skirt -->
+       <!-- skirt -->
       <div class="control-group">
         <div class="section-header">
           <h2>Skirt</h2>
           <div class="header-controls">
             <button type="button" class="match-dress-btn" data-match-target="skirt">Match Dress</button>
-          <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="skirtColorDrawer" title="Change skirt mesh">
-            <span class="color-chip-preview" id="skirtColorChip" style="background: #1e50ff;"></span>
-            <span class="pill-color-text" id="skirtColorName">Real Royal</span>
-            <span class="pill-caret color-bar-action">▾</span>
-          </button>
+            <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="skirtColorDrawer" title="Change skirt mesh">
+              <span class="color-chip-preview" id="skirtColorChip" style="background: #1e50ff;"></span>
+              <span class="pill-color-text" id="skirtColorName">Real Royal</span>
+              <span class="pill-caret color-bar-action">▾</span>
+            </button>
           </div>
         </div>
-                <div class="color-drawer" id="skirtColorDrawer">
+        <div class="color-drawer" id="skirtColorDrawer">
           <div class="filter-pills" id="skirtFilterPills"></div>
           <div class="swatch-grid" id="skirtSwatchGrid"></div>
         </div>
 
-
-<div class="sub-label">Waistline</div>
-<div class="icon-strip" id="skirtWaistStrip"></div>
-
-<div class="sub-label">Hemline</div>
-<div class="icon-strip" id="skirtIconStrip"></div>
+        <div class="icon-strip" id="skirtIconStrip"></div>
+        <div class="back-style-row" id="skirtWaistRow" style="display: none;"></div>
 
         <span class="hex-hidden" id="skirtColorHex">#1e50ff</span>
       </div>
 
+
+    </div>
+
+
+    <div class="tab-panel" id="tabAccessories">
       <!-- Gloves -->
       <div class="control-group">
         <div class="section-header">
@@ -1665,10 +1685,9 @@ cursor: pointer;
 
         <span class="hex-hidden" id="gloveColorHex">#1e50ff</span>
       </div>
-
     </div>
 
-    <!-- TAB 2: STONING -->
+    <!-- TAB 3: STONING -->
     <div class="tab-panel" id="tabStoning">
       <div class="control-group">
         <div class="section-header">
@@ -1715,7 +1734,7 @@ cursor: pointer;
       </div>
     </div>
 
-    <!-- TAB 3: MATERIALS & ORDERING SUMMARY -->
+    <!-- TAB 4: MATERIALS & ORDERING SUMMARY -->
     <div class="tab-panel" id="tabMaterials">
       <div class="control-group">
         <div class="section-header">
@@ -1748,14 +1767,45 @@ cursor: pointer;
     </svg>`;
 
     // Reusable Back Bodice Definitions
-    const BACK_STYLES = {
-      open_u: { id: "open_u", label: "Open U", src: "necklines/back_open_u.png" },
-      deep_v: { id: "deep_v", label: "Deep V", src: "necklines/back_deep_v.png" },
-      keyhole: { id: "keyhole", label: "Keyhole", src: "necklines/back_keyhole.png" },
-      crisscross: { id: "crisscross", label: "Criss-Cross", src: "necklines/back_crisscross.png" },
-      halter_back: { id: "halter_back", label: "Halter Back", src: "necklines/back_halter.png" },
-      oneshoulder_back: { id: "oneshoulder_back", label: "One Shoulder", src: "necklines/back_oneshoulder.png" }
-    };
+const BACK_STYLES = {
+  open_u: {
+    id: "open_u",
+    label: "Open U",
+    src: "necklines/neckline_u_back.png"
+  },
+  deep_v: {
+    id: "deep_v",
+    label: "Deep V",
+    src: "necklines/neckline_v_back.png"
+  },
+  straight_back: {
+    id: "straight_back",
+    label: "Straight Back",
+    src: "necklines/neckline_straight_back.png"
+  },
+  mid_back: {
+    id: "mid_back",
+    label: "Mid Back",
+    src: "necklines/neckline_mid_back.png"
+  },
+  oneshouldera_back: {
+    id: "oneshouldera_back",
+    label: "One Shoulder A",
+    src: "seams/seam_oneshouldera_back.png"
+  },
+  oneshoulderb_back: {
+    id: "oneshoulderb_back",
+    label: "One Shoulder B",
+    src: "seams/seam_oneshoulderb_back.png"
+  },
+  asymmetric_back: {
+    id: "asymmetric_back",
+    label: "Asymmetric",
+    src: "necklines/neckline_asymmetric.png",
+    flipHorizontal: true
+  }
+};
+
 
     const DESIGN_LAYERS = {
       mannequinOutline: "mannequin_outline.png",
@@ -1767,131 +1817,192 @@ cursor: pointer;
 
 
 
-gloveHands: [
-  { id: "none", label: "Standard", src: null, backSrc: null, unclipped: false },
-  { id: "bell", label: "Bell Sleeve", src: "gloves/hand_bell.png", backSrc: "gloves/hand_bell_back.png", unclipped: true },
-  { id: "fingerloop", label: "Finger Loop", src: "gloves/hand_fingerloop.png", backSrc: "gloves/hand_fingerloop_back.png", unclipped: false }
-],
 
 
 
   // Shared base seams
-seams: {
-  legholesFront: "seams/seam_legholes.png",
-  legholesBack: "seams/seam_legholes_back.png",
-  sleevelessFront: "seams/seam_sleeveless.png",
-  sleevelessBack: "seams/seam_sleeveless_back.png"
-},
+  seams: {
+    legholesFront: "seams/seam_legholes.png",
+    legholesBack: "seams/seam_legholes_back.png"
+  },
 
 
   // 1. Mesh Necklines (neck curve only—armholes live in seam_sleeveless)
 
 meshNecklines: [
-{ id: "none", label: "None", src: null, isNone: true, backs: [] },
-  {
-    id: "boatneck",
-    label: "Boatneck",
-    src: "seams/seam_boatneck.png",
-    thumbClass: "zoom-mesh",
-    backSrc: "seams/seam_boatneck_back.png",
-    separatesSleeves: false // Chest + sleeves form 1 connected pocket
-  },
-          {
-    id: "offtheshoulder",
-    label: "Off the Shoulder",
-    src: "seams/seam_offtheshoulder.png",
-            thumbClass: "zoom-mesh",
-    backSrc: "seams/seam_offtheshoulder_back.png",
-    separatesSleeves: false // Chest + sleeves form 1 connected pocket
-  },
-  {
-    id: "highneck",
-    label: "High Neck",
-    src: "seams/seam_highneck.png",
-    thumbClass: "zoom-mesh",
-    backSrc: "seams/seam_highneck_back.png",
-    separatesSleeves: false,
-  },
-  {
-    id: "raglan",
-    label: "Raglan",
-    src: "seams/seam_raglan.png",
-    thumbClass: "zoom-mesh",
-    backSrc: "seams/seam_raglan_back.png",
-    separatesSleeves: true // Raglan lines divide sleeves into separate pockets
-  },
+
+    { id: "none", label: "None", src: null, backSrc: null },
     {
-    id: "collar",
-    label: "Collar",
-    src: "seams/seam_collar.png",
-      thumbClass: "zoom-mesh",
-    backSrc: "seams/seam_collar_back.png",
-    separatesSleeves: true // Raglan lines divide sleeves into separate pockets
+      id: "boatneck",
+      label: "Boatneck",
+      src: "seams/seam_boatneck.png",
+      backSrc: "seams/seam_boatneck_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "highneck",
+      label: "High Neck",
+      src: "seams/seam_highneck.png",
+      backSrc: "seams/seam_highneck_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "raglan",
+      label: "Raglan",
+      src: "seams/seam_raglan.png",
+      backSrc: "seams/seam_raglan_back.png",
+      thumbClass: "zoom-mesh"
+    },
+  {
+    id: "offtheshoulder",
+    label: "Off Shoulder",
+    src: "seams/seam_offtheshoulder.png",
+    backSrc: "seams/seam_offtheshoulder_back.png",
+    thumbClass: "zoom-mesh"
   }
 ],
 
-meshSleeves: [
-{ id: "none", label: "None", src: null, isNone: true, backs: [] },
-  {
-    id: "short",
-    label: "Short",
-    src: "seams/sleeve_short.png",
-    backSrc: "seams/sleeve_short_back.png",
-    thumbClass: "zoom-bodice"
-  },
-          {
-    id: "half",
-    label: "Half Sleeve",
-    src: "seams/sleeve_half.png",
-            thumbClass: "zoom-bodice",
-    backSrc: "seams/sleeve_half_back.png"
-  },
-  {
-    id: "threequarter",
-    label: "3/4 Sleeve",
-    src: "seams/sleeve_threequarter.png",
-    thumbClass: "zoom-bodice",
-    backSrc: "seams/sleeve_threequarter_back.png"
-  },
-  {
-    id: "long",
-    label: "Long",
-    src: "seams/sleeve_long.png",
-    thumbClass: "zoom-bodice",
-    backSrc: "seams/sleeve_long.png"
-  }
-],
+  meshSleeves: [
+    { id: "none", label: "None", src: null, backSrc: null },
+    {
+      id: "short",
+      label: "Short",
+      src: "seams/sleeve_short.png",
+      backSrc: "seams/seam_sleeve_short_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "half",
+      label: "Half Sleeve",
+      src: "seams/sleeve_half.png",
+      backSrc: "seams/seam_sleeve_half_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "threequarter",
+      label: "3/4 Sleeve",
+      src: "seams/sleeve_threequarter.png",
+      backSrc: "seams/seam_sleeve_threequarter_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "long",
+      label: "Long",
+      src: "seams/sleeve_long.png",
+      backSrc: "seams/seam_sleeve_long_back.png",
+      thumbClass: "zoom-mesh"
+    }
+  ],
 
 
 
 
+// Inside DESIGN_LAYERS.bodices:
 bodices: [
-  { id: "none", label: "None", src: null, isNone: true, backs: [] },
-  { id: "sweetheart", label: "Sweetheart", src: "necklines/neckline_sweetheart.png", thumbClass: "zoom-bodice", backs: ["open_u", "deep_v", "keyhole", "crisscross"] },
-  { id: "sweetheartplunge", label: "Sweetheart Plunge", src: "necklines/neckline_sweetheartplunge.png", thumbClass: "zoom-bodice", backs: ["open_u", "deep_v", "keyhole"] },
-  { id: "angularplunge", label: "Angular Plunge", src: "necklines/neckline_angularplunge.png", thumbClass: "zoom-bodice", backs: ["open_u", "deep_v", "keyhole"] },
-  { id: "straight", label: "Straight", src: "necklines/neckline_straight.png", thumbClass: "zoom-bodice", backs: ["open_u", "deep_v", "keyhole", "crisscross"] },
-  { id: "kerchief", label: "Kerchief", src: "necklines/neckline_kerchief.png", thumbClass: "zoom-bodice", backs: ["open_u", "keyhole"] },
-  { id: "oneshouldera", label: "One Shoulder A", src: "necklines/neckline_oneshouldera.png", thumbClass: "zoom-bodice", backs: ["oneshoulder_back"] },
-  { id: "oneshoulderb", label: "One Shoulder B", src: "necklines/neckline_oneshoulderb.png", thumbClass: "zoom-bodice", backs: ["oneshoulder_back"] },
-  { id: "asymmetric", label: "Asymmetric", src: "necklines/neckline_asymmetric.png", thumbClass: "zoom-bodice", backs: ["oneshoulder_back"] }
+  {
+    id: "none",
+    label: "None",
+    src: null,
+    isNone: true,
+    backs: [],
+    allowedMeshes: ["none", "boatneck", "highneck", "raglan", "offtheshoulder"],
+    defaultMesh: "none"
+  },
+  // Strapless styles (require structural mesh; no "none" or "offtheshoulder")
+  {
+    id: "sweetheart",
+    label: "Sweetheart",
+    src: "necklines/neckline_sweetheart.png",
+    thumbClass: "zoom-bodice",
+    backs: ["open_u", "deep_v", "straight_back", "mid_back"],
+    allowedMeshes: ["boatneck", "highneck", "raglan"],
+    defaultMesh: "boatneck"
+  },
+  {
+    id: "sweetheartplunge",
+    label: "Sweetheart Plunge",
+    src: "necklines/neckline_sweetheartplunge.png",
+    thumbClass: "zoom-bodice",
+    backs: ["open_u", "deep_v", "straight_back", "mid_back"],
+    allowedMeshes: ["boatneck", "highneck", "raglan"],
+    defaultMesh: "boatneck"
+  },
+  {
+    id: "angularplunge",
+    label: "Angular Plunge",
+    src: "necklines/neckline_angularplunge.png",
+    thumbClass: "zoom-bodice",
+    backs: ["open_u", "deep_v", "straight_back", "mid_back"],
+    allowedMeshes: ["boatneck", "highneck", "raglan"],
+    defaultMesh: "boatneck"
+  },
+  // Straight, Kerchief, Asymmetric: strapless, AND raglan doesn't fit them
+  {
+    id: "straight",
+    label: "Straight",
+    src: "necklines/neckline_straight.png",
+    thumbClass: "zoom-bodice",
+    backs: ["open_u", "deep_v", "straight_back", "mid_back"],
+    allowedMeshes: ["boatneck", "highneck"],
+    defaultMesh: "boatneck"
+  },
+  {
+    id: "kerchief",
+    label: "Kerchief",
+    src: "necklines/neckline_kerchief.png",
+    thumbClass: "zoom-bodice",
+    backs: ["open_u", "deep_v", "mid_back"],
+    allowedMeshes: ["boatneck", "highneck"],
+    defaultMesh: "boatneck"
+  },
+  {
+    id: "asymmetric",
+    label: "Asymmetric",
+    src: "necklines/neckline_asymmetric.png",
+    thumbClass: "zoom-bodice",
+    backs: ["asymmetric_back"],
+    allowedMeshes: ["boatneck", "highneck"],
+    defaultMesh: "boatneck"
+  },
+  // Self-supporting One Shoulder styles (can be bare-skin "none" OR their matching mesh)
+  {
+    id: "oneshouldera",
+    label: "One Shoulder A",
+    src: "necklines/neckline_oneshouldera.png",
+    thumbClass: "zoom-bodice",
+    backs: ["oneshouldera_back"],
+    allowedMeshes: ["none", "boatneck"],
+    defaultMesh: "none"
+  },
+  {
+    id: "oneshoulderb",
+    label: "One Shoulder B",
+    src: "necklines/neckline_oneshoulderb.png",
+    thumbClass: "zoom-bodice",
+    backs: ["oneshoulderb_back"],
+    allowedMeshes: ["none", "highneck"],
+    defaultMesh: "none"
+  }
 ],
+
+
 
 // Inside DESIGN_LAYERS:
-skirtWaists: [
-  { id: "curved", label: "Curved", src: "skirts/waist_straight.png", thumbClass: "zoom-bodice", backSrc: "skirts/waist_straight.png" },
-  { id: "v", label: "V-Waist", src: "skirts/waist_v.png", thumbClass: "zoom-bodice",backSrc: "skirts/waist_v.png" },
-  { id: "flat_v", label: "Flat V", src: "skirts/waist_basque.png", thumbClass: "zoom-bodice",backSrc: "skirts/waist_basque.png" },
-  { id: "scoop_v", label: "Scoop V", src: "skirts/waist_u.png", thumbClass: "zoom-bodice",backSrc: "skirts/waist_u.png" }
-],
+  skirtWaists: [
+    { id: "straight", label: "Straight", src: "skirts/waist_straight.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" },
+    { id: "v", label: "V-Waist", src: "skirts/waist_v.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" },
+    { id: "flat_v", label: "Basque", src: "skirts/waist_basque.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" },
+    { id: "scoop_v", label: "U-Waist", src: "skirts/waist_u.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" }
+  ],
 
-skirtHems: [
-  { id: "none", label: "None", src: null, isNone: true },
-  { id: "straight", label: "Straight", src: "skirts/hem_straight.png", backSrc: "skirts/hem_straight.png", thumbClass: "zoom-skirt" },
-  { id: "round", label: "Round", src: "skirts/hem_round.png", backSrc: "skirts/hem_round.png", thumbClass: "zoom-skirt" },
-  { id: "v", label: "V Hem", src: "skirts/hem_v.png", backSrc: "skirts/hem_v.png", thumbClass: "zoom-skirt" },
-  { id: "asymmetric", label: "Asymmetric", src: "skirts/hem_asymmetric.png", backSrc: "skirts/hem_asymmetric.png", thumbClass: "zoom-skirt" }
-],
+
+  skirtHems: [
+    { id: "none", label: "None", src: null, isNone: true },
+    { id: "straight", label: "Straight", src: "skirts/hem_straight.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" },
+    { id: "round", label: "Round", src: "skirts/hem_round.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" },
+    { id: "v", label: "V Hem", src: "skirts/hem_v.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" },
+    { id: "asymmetric", label: "Asymmetric", src: "skirts/hem_asymmetric.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" }
+  ],
 
 
       gloves: [
@@ -1900,8 +2011,42 @@ skirtHems: [
         { id: "long", label: "Long", src: "gloves/gloves_long.png", backSrc: "gloves/gloves_long_back.png", thumbClass: "zoom-gloves" },
         { id: "fingerloop", label: "Finger Loop", src: "gloves/gloves_fingerloop.png", backSrc: "gloves/gloves_fingerloop_back.png", thumbClass: "zoom-gloves" },
         { id: "bell", label: "Bell Sleeve", src: "gloves/gloves_bell.png", backSrc: "gloves/gloves_bell_back.png", thumbClass: "zoom-gloves" }
-      ]
+      ],
+
+        gloveHands: [
+    { id: "none", label: "Standard / None", src: null, backSrc: null, unclipped: false },
+    {
+      id: "fingerloop",
+      label: "Finger Loop",
+      src: "gloves/hand_fingerloop.png",
+      backSrc: "gloves/hand_fingerloop_back.png",
+      unclipped: false,
+      thumbClass: "zoom-gloves"
+    },
+    {
+      id: "bell",
+      label: "Bell Sleeve",
+      src: "gloves/hand_bell.png",
+      backSrc: "gloves/hand_bell_back.png",
+      unclipped: true, // Bell flares outside the mannequin arm silhouette!
+      thumbClass: "zoom-gloves"
+    }
+  ],
+
+
+collars: [
+  { id: "none", label: "None", src: null, backSrc: null },
+  {
+    id: "highneck_collar",
+    label: "High Neck Collar",
+    src: "seams/seam_collar.png",
+    backSrc: "seams/collar_back.png",
+    thumbClass: "zoom-mesh"
+  }
+],
+
     };
+
 
 
     // =========================================================================
@@ -2399,17 +2544,47 @@ const MANNEQUIN_SEEDS = {
     collar:[585, 100],   // Inside the high-neck collar band
     leftArm:[250, 377],  // Left upper sleeve
     rightArm: [930, 325],  // Mirrored right upper sleeve (1200 - 239)
-    skirt: [602,1401]
+    skirt: [602,1401],
+    leftWrist:[],
+    rightWrist:[],
+    stomach:[595,1240]
   },
   back: {
     chest:[600, 1200],    // Dead-center upper/mid back
     collar:[585, 100],   // Inside the back collar band
     leftArm:[250, 377],  // Left upper sleeve
     rightArm: [900, 250],  // Mirrored right upper sleeve
-    skirt: [602,1401]
+    skirt: [602,1401],
+    leftWrist:[],
+    rightWrist:[],
+    stomach:[590,941]
   }
 };
 
+function syncMeshOptionsForBodice() {
+  const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || DESIGN_LAYERS.bodices[0];
+  const allowed = bodiceObj.allowedMeshes || ["none", "boatneck", "highneck", "raglan", "offtheshoulder"];
+
+  // Auto-switch mesh if the current mesh is incompatible with the newly selected bodice
+  if (!allowed.includes(state.meshId)) {
+    state.meshId = bodiceObj.defaultMesh || allowed[0];
+  }
+  if (state.meshId === "none") {
+    state.meshSleeveId = "none";
+  }
+
+  // Filter the Illusion Mesh strip to only show valid mesh cuts for this bodice
+  const validMeshes = DESIGN_LAYERS.meshNecklines.filter(m => allowed.includes(m.id));
+  buildIconStrip("meshIconStrip", validMeshes, "meshId");
+
+  // Re-generate composite preview thumbnails for the filtered mesh cards
+  if (typeof populateCompositeThumbnails === "function") {
+    populateCompositeThumbnails("meshIconStrip", validMeshes, [
+      DESIGN_LAYERS.mannequinOutline,
+      DESIGN_LAYERS.seams.legholesFront
+    ]);
+  }
+}
 
 function getMeshSeamConfig(isBack, meshObj, sleeveObj) {
   const viewKey = isBack ? "back" : "front";
@@ -2447,6 +2622,15 @@ function getMeshSeamConfig(isBack, meshObj, sleeveObj) {
 
 gloveLengthId: "none", // "none" | "short" | "threequarter" | "long" | "xl"
 gloveHandId: "none",   // "none" (standard mannequin wrist/hand) | "bell" | "fingerloop"
+  sleeveCollectionName: "PW8 Neutrals",
+  sleeveColorName: "Honey Beige",
+  sleeveColorHex: "#d6a67e",
+
+
+          collarId: "none", // "none" | "highneck_collar"
+collarColorName: "Real Royal",
+collarColorHex: "#1e50ff",
+collarFinish: "matte",
 
       // Default mesh silhouette
       meshId: "tank",
@@ -2540,6 +2724,8 @@ skirtWaistId: "curved", // default waistline ID
       }
     }
 
+
+
     const imageCache = new Map();
     const maskCache = new Map();
 
@@ -2627,8 +2813,10 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
 
   let visitedCount = 0;
 
-  if (isModular) {
-    for (const [sx, sy] of seedPoints) {
+   if (isModular) {
+    for (const pt of seedPoints) {
+      if (!Array.isArray(pt) || pt.length < 2) continue;
+      const [sx, sy] = pt;
       const ix = Math.round(sx);
       const iy = Math.round(sy);
       if (ix >= 0 && ix < w && iy >= 0 && iy < h) {
@@ -2640,7 +2828,9 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
         }
       }
     }
-  } else {
+  }
+
+  else {
     visited[0] = 1;
     visitedCount++;
     stack.push(0);
@@ -3258,36 +3448,57 @@ const [
 
   ctx.drawImage(mannequinOutline, 0, 0);
 
-// Layer 2: Mesh Silhouette (Neckline + Sleeve Length)
-if (meshImg && meshObj.id !== "none") {
-  const viewKey = isBack ? "back" : "front";
-  const seeds = MANNEQUIN_SEEDS[viewKey];
-  const isSleeveless = !sleeveObj || sleeveObj.id === "sleeveless";
-
-  const stackImages = [mannequinOutline, legholesImg, meshImg];
-  const visibleSeams = [legholesImg, meshImg];
-  const seedPoints = [seeds.chest];
-
-  if (!isSleeveless && sleeveImg) {
-    stackImages.push(sleeveImg);
-    visibleSeams.push(sleeveImg);
-    seedPoints.push(seeds.leftArm, seeds.rightArm);
+  // Enforce rule: if Illusion Mesh is "none", sleeves must also be "none"
+  if (!meshObj || meshObj.id === "none") {
+    state.meshSleeveId = "none";
   }
 
-  const meshLayer = renderMeshPiece(
-    meshImg,
-    `mesh_${viewKey}_${meshObj.id}_${isSleeveless ? "sleeveless" : sleeveObj.id}`,
-    state.meshColorHex,
-    shadingInfo,
-    mannequinMask,
-    {
-      images: stackImages,
-      visibleSeams,
-      seedPoints
+  // Layer 2A: Illusion Mesh Torso
+  if (meshImg && meshObj.id !== "none") {
+    const viewKey = isBack ? "back" : "front";
+    const seeds = MANNEQUIN_SEEDS[viewKey];
+    const isSleeveless = !sleeveObj || sleeveObj.id === "none" || !sleeveImg;
+
+    const stackImages = [mannequinOutline, legholesImg, meshImg];
+    const visibleSeams = [legholesImg, meshImg];
+
+    if (!isSleeveless) {
+      stackImages.push(sleeveImg);
+      visibleSeams.push(sleeveImg);
     }
-  );
-  ctx.drawImage(meshLayer, 0, 0);
-}
+
+    const torsoMeshLayer = renderMeshPiece(
+      meshImg,
+      `mesh_torso_${viewKey}_${meshObj.id}_${isSleeveless ? "none" : sleeveObj.id}`,
+      state.meshColorHex,
+      shadingInfo,
+      mannequinMask,
+      {
+        images: stackImages,
+        visibleSeams,
+        seedPoints: [seeds.chest, seeds.stomach]
+      }
+    );
+    ctx.drawImage(torsoMeshLayer, 0, 0);
+
+    // Layer 2B: Mesh Sleeves (independent color via state.sleeveColorHex)
+    if (!isSleeveless) {
+      const sleeveMeshLayer = renderMeshPiece(
+        sleeveImg,
+        `mesh_sleeves_${viewKey}_${meshObj.id}_${sleeveObj.id}`,
+        state.sleeveColorHex,
+        shadingInfo,
+        mannequinMask,
+        {
+          images: stackImages,
+          visibleSeams: [sleeveImg],
+          seedPoints: [seeds.leftArm, seeds.rightArm]
+        }
+      );
+      ctx.drawImage(sleeveMeshLayer, 0, 0);
+    }
+  }
+
 
 
 // Layer 3: Mesh Gloves (Length + Hand Style)
@@ -3334,22 +3545,27 @@ if (gloveLenImg || gloveHandImg) {
 // Layer 4: Opaque Nylon Bodice
 if (bodiceImg && bodiceObj.id !== "none") {
   const viewKey = isBack ? "back" : "front";
-  const stomachSeed = MANNEQUIN_SEEDS[viewKey].stomach || [600, 1300];
+  const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal)
+    ? flipImageHorizontal(bodiceImg)
+    : bodiceImg;
+  const stomachSeed = MANNEQUIN_SEEDS[viewKey].stomach || [595,1240];
 
   const bodiceLayer = renderColoredPiece(
-    bodiceImg,
+    activeBodiceImg,
     `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
     state.bodiceColorHex,
     state.bodiceFinish,
     shadingInfo,
     {
-      images: [mannequinOutline, legholesImg, bodiceImg],
-      visibleSeams: [legholesImg, bodiceImg],
+      images: [mannequinOutline, legholesImg, activeBodiceImg],
+      visibleSeams: [legholesImg, activeBodiceImg],
       seedPoints: [stomachSeed]
-    }
+    },
+    mannequinMask
   );
   ctx.drawImage(bodiceLayer, 0, 0);
 }
+
 
 
       // Layer 5: Opaque Nylon Collar
@@ -3439,6 +3655,9 @@ const parts = [
           : state.bodiceColorHex;
       }
 
+        const sleeveChip = document.getElementById("sleeveColorChip");
+  if (sleeveChip) sleeveChip.style.background = state.sleeveColorHex;
+
       const skirtChip = document.getElementById("skirtColorChip");
       if (skirtChip) skirtChip.style.background = state.skirtColorHex;
 
@@ -3452,60 +3671,123 @@ const parts = [
 
 
 
+// 1. Reset All -> Everything "none"
+const resetAllBtn = document.getElementById("resetAllBtn");
+if (resetAllBtn) {
+  resetAllBtn.addEventListener("click", () => {
+    state.skinHex = "#e0ac69";
+    state.meshId = "none";
+    state.meshSleeveId = "none";
+    state.meshCollectionName = "PW8 Neutrals";
+    state.meshColorName = "Honey Beige";
+    state.meshColorHex = "#d6a67e";
+
+    state.bodiceId = "none";
+    state.bodiceCollectionName = "NTL1 Classic";
+    state.bodiceFinish = "matte";
+    state.bodiceColorName = "Real Royal";
+    state.bodiceColorHex = "#1e50ff";
+
+    state.collarId = "none";
+
+    state.skirtWaistId = DESIGN_LAYERS.skirtWaists[0].id;
+    state.skirtId = "none";
+    state.skirtCollectionName = "Classic";
+    state.skirtColorName = "Real Royal";
+    state.skirtColorHex = "#1e50ff";
+
+    state.gloveLengthId = "none";
+    state.gloveHandId = "none";
+    state.gloveCollectionName = "Classic";
+    state.gloveColorName = "Real Royal";
+    state.gloveColorHex = "#1e50ff";
+
+    state.frontStones = [];
+    state.backStones = [];
+    state.stones = [];
+    state.stoneHistory = [];
+    if (typeof updateStoneCount === "function") updateStoneCount();
+    setZoom(1.0);
+
+    syncAllUIState();
+    renderDress();
+  });
+}
 
 
 
     // =========================================================================
     // 8. UI INITIALIZATION & HORIZONTAL ICON STRIPS
     // =========================================================================
-    function buildIconStrip(containerId, items, stateKey) {
-      const strip = document.getElementById(containerId);
-      strip.innerHTML = "";
+function buildIconStrip(containerId, items, stateKey) {
+  const strip = document.getElementById(containerId);
+  if (!strip) return;
+  strip.innerHTML = "";
 
-      items.forEach(item => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "icon-card" + (item.id === state[stateKey] ? " active" : "");
-        card.dataset.id = item.id;
+  items.forEach(item => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "icon-card" + (item.id === state[stateKey] ? " active" : "");
+    card.dataset.id = item.id;
 
-        const thumb = document.createElement("div");
-        thumb.className = "icon-thumb";
+    const thumb = document.createElement("div");
+    thumb.className = "icon-thumb";
 
-        if (item.isNone) {
-          const noneImg = document.createElement("img");
-          noneImg.src = DESIGN_LAYERS.noneIconSrc;
-          noneImg.alt = "None";
-          noneImg.className = "none-icon";
-          noneImg.onerror = () => {
-            thumb.innerHTML = NONE_ICON_SVG;
-          };
-          thumb.appendChild(noneImg);
-        } else if (item.src) {
-          const img = document.createElement("img");
-          img.src = item.src;
-          img.alt = item.label;
-          if (item.thumbClass) img.className = item.thumbClass;
-          thumb.appendChild(img);
-        }
-
-        const lbl = document.createElement("span");
-        lbl.className = "icon-label";
-        lbl.textContent = item.label;
-
-        card.appendChild(thumb);
-        card.appendChild(lbl);
-
-        card.addEventListener("click", () => {
-          state[stateKey] = item.id;
-          strip.querySelectorAll(".icon-card").forEach(c => c.classList.remove("active"));
-          card.classList.add("active");
-          renderDress();
-        });
-
-        strip.appendChild(card);
-      });
+    if (item.isNone || item.id === "none") {
+      const noneImg = document.createElement("img");
+      noneImg.src = DESIGN_LAYERS.noneIconSrc;
+      noneImg.alt = "None";
+      noneImg.className = "none-icon";
+      noneImg.onerror = () => {
+        thumb.innerHTML = NONE_ICON_SVG;
+      };
+      thumb.appendChild(noneImg);
+    } else if (item.src) {
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.label;
+      if (item.thumbClass) img.classList.add(item.thumbClass);
+      thumb.appendChild(img);
     }
-async function populateCompositeThumbnails(stripId, items, baseLayers = []) {
+
+    const lbl = document.createElement("span");
+    lbl.className = "icon-label";
+    lbl.textContent = item.label;
+
+    card.appendChild(thumb);
+    card.appendChild(lbl);
+
+    card.addEventListener("click", () => {
+
+      state[stateKey] = item.id;
+      strip.querySelectorAll(".icon-card").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+
+      // Sync dependent strips whenever Bodice, Mesh, or Skirt changes
+if (
+  (stateKey === "bodiceId" || stateKey === "meshId" || stateKey === "skirtId") &&
+  typeof window.syncAllUIState === "function"
+) {
+  window.syncAllUIState();
+}
+
+
+      renderDress();
+    });
+
+    strip.appendChild(card);
+  });
+}
+
+
+
+
+
+
+
+
+
+    async function populateCompositeThumbnails(stripId, items, baseLayers = []) {
   const strip = document.getElementById(stripId);
   if (!strip) return;
 
@@ -3781,6 +4063,13 @@ function updateLabel() {
       renderSwatches();
     }
 
+
+
+
+
+
+
+
             function initUI() {
       const skinPresetsEl = document.getElementById("skinPresets");
       const skinCustomDot = document.getElementById("skinCustomDot");
@@ -3849,11 +4138,12 @@ buildIconStrip("meshSleeveStrip", DESIGN_LAYERS.meshSleeves, "meshSleeveId");
 
       buildIconStrip("bodiceIconStrip", DESIGN_LAYERS.bodices, "bodiceId");
       buildIconStrip("skirtIconStrip", DESIGN_LAYERS.skirtHems, "skirtId");
-      buildIconStrip("skirtWaistStrip", DESIGN_LAYERS.skirtWaists, "skirtWaistId");
 
 
       buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, "gloveLengthId");
 buildIconStrip("gloveHandStrip", DESIGN_LAYERS.gloveHands, "gloveHandId");
+
+syncMeshOptionsForBodice();
 
 populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, [
   DESIGN_LAYERS.mannequinOutline
@@ -3868,10 +4158,6 @@ populateCompositeThumbnails("meshIconStrip", DESIGN_LAYERS.meshNecklines, [
 ]);
 populateCompositeThumbnails("meshSleeveStrip", DESIGN_LAYERS.meshSleeves, [
   DESIGN_LAYERS.mannequinOutline
-]);
-populateCompositeThumbnails("skirtWaistStrip", DESIGN_LAYERS.skirtWaists, [
-  DESIGN_LAYERS.mannequinOutline,
-  DESIGN_LAYERS.skirtHems[1].src // Shows the waist curve paired with a sample skirt hem
 ]);
 
       // Unified Mesh & Bodice Pickers
@@ -3912,6 +4198,18 @@ populateCompositeThumbnails("skirtWaistStrip", DESIGN_LAYERS.skirtWaists, [
         colorHexStateKey: "gloveColorHex"
       });
 
+      // sleeves
+initUnifiedMeshPicker({
+  pillsId: "sleeveFilterPills",
+  gridId: "sleeveSwatchGrid",
+  nameLabelId: "sleeveColorName",
+  hexLabelId: "sleeveColorHex",
+  colorNameStateKey: "sleeveColorName",
+  colorCollectionStateKey: "sleeveCollectionName",
+  colorHexStateKey: "sleeveColorHex"
+});
+
+
       // back or front view
             function setActiveView(nextView) {
         state.view = nextView;
@@ -3925,6 +4223,47 @@ populateCompositeThumbnails("skirtWaistStrip", DESIGN_LAYERS.skirtWaists, [
       document.querySelectorAll("#viewToggleGroup .view-pill-btn").forEach(btn => {
         btn.addEventListener("click", () => setActiveView(btn.dataset.view));
       });
+function renderSkirtWaistSelector() {
+  const waistRow = document.getElementById("skirtWaistRow");
+  if (!waistRow) return;
+  waistRow.innerHTML = "";
+
+  if (!state.skirtId || state.skirtId === "none") {
+    waistRow.style.display = "none";
+    return;
+  }
+
+  // Ensure a valid default waistline is selected whenever a skirt is active
+  const validWaists = DESIGN_LAYERS.skirtWaists || [];
+  if (!validWaists.some(w => w.id === state.skirtWaistId)) {
+    state.skirtWaistId = validWaists[0] ? validWaists[0].id : "curved";
+  }
+
+  waistRow.style.display = "flex";
+
+  const label = document.createElement("span");
+  label.className = "back-style-label";
+  label.textContent = "Waistline:";
+  waistRow.appendChild(label);
+
+  const pillsWrap = document.createElement("div");
+  pillsWrap.className = "back-style-pills";
+
+  validWaists.forEach(wObj => {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "back-cut-pill" + (wObj.id === state.skirtWaistId ? " active" : "");
+    pill.textContent = wObj.label;
+    pill.addEventListener("click", () => {
+      state.skirtWaistId = wObj.id;
+      renderSkirtWaistSelector();
+      renderDress();
+    });
+    pillsWrap.appendChild(pill);
+  });
+
+  waistRow.appendChild(pillsWrap);
+}
 
       function renderBackStyleSelector() {
         const backRow = document.getElementById("backStyleRow");
@@ -4509,13 +4848,22 @@ state.skirtColorHex = match.hex;
 document.getElementById("skirtColorName").textContent = `${match.name} — ${match.collection}`;
 
 document.getElementById("skirtColorHex").textContent = match.hex;
-} else if (target === "glove") {
+}
+          else if (target === "glove") {
 state.gloveColorName = match.name;
 state.gloveCollectionName = match.collection;
 state.gloveColorHex = match.hex;
 document.getElementById("gloveColorName").textContent = `${match.name} — ${match.collection}`;
 document.getElementById("gloveColorHex").textContent = match.hex;
 }
+          else if (target === "sleeve") {
+  state.sleeveColorName = match.name;
+  state.sleeveCollectionName = match.collection;
+  state.sleeveColorHex = match.hex;
+  document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
+  document.getElementById("sleeveColorHex").textContent = match.hex;
+}
+
 renderDress();
 });
 });
@@ -4600,17 +4948,32 @@ function syncAllUIState() {
     state.skirtWaistId = DESIGN_LAYERS.skirtWaists[0].id;
   }
 
-  if (state.meshId === "none") state.meshSleeveId = "none";
+  // Enforce bodice -> mesh compatibility & rebuild filtered mesh strip
+  if (typeof syncMeshOptionsForBodice === "function") {
+    syncMeshOptionsForBodice();
+  }
 
-const activeIds = {
-  meshIconStrip: state.meshId,
-  meshSleeveStrip: state.meshSleeveId,
-  bodiceIconStrip: state.bodiceId,
-  skirtWaistStrip: state.skirtWaistId,
-  skirtIconStrip: state.skirtId,
-  gloveLengthStrip: state.gloveLengthId,
-  gloveHandStrip: state.gloveHandId
-};
+  const hasMesh = state.meshId && state.meshId !== "none";
+  if (!hasMesh) {
+    state.meshSleeveId = "none";
+  }
+
+  // Enable/disable Sleeves section based on whether Illusion Mesh is active
+  const sleevesGroup = document.getElementById("sleevesControlGroup");
+  if (sleevesGroup) {
+    sleevesGroup.style.opacity = hasMesh ? "1" : "0.45";
+    sleevesGroup.style.pointerEvents = hasMesh ? "auto" : "none";
+  }
+
+  const activeIds = {
+    meshIconStrip: state.meshId,
+    meshSleeveStrip: state.meshSleeveId,
+    bodiceIconStrip: state.bodiceId,
+    skirtIconStrip: state.skirtId,
+    gloveLengthStrip: state.gloveLengthId,
+    gloveHandStrip: state.gloveHandId,
+    collarIconStrip: state.collarId
+  };
 
   Object.entries(activeIds).forEach(([stripId, activeId]) => {
     const strip = document.getElementById(stripId);
@@ -4622,6 +4985,8 @@ const activeIds = {
 
   document.getElementById("meshColorName").textContent = `${state.meshColorName} — ${state.meshCollectionName}`;
   document.getElementById("meshColorHex").textContent = state.meshColorHex;
+  document.getElementById("sleeveColorName").textContent = `${state.sleeveColorName} — ${state.sleeveCollectionName}`;
+  document.getElementById("sleeveColorHex").textContent = state.sleeveColorHex;
   document.getElementById("bodiceColorName").textContent = `${state.bodiceColorName} — ${state.bodiceCollectionName}`;
   document.getElementById("bodiceColorHex").textContent = state.bodiceColorHex;
   document.getElementById("skirtColorName").textContent = `${state.skirtColorName} — ${state.skirtCollectionName}`;
@@ -4629,10 +4994,16 @@ const activeIds = {
   document.getElementById("gloveColorName").textContent = `${state.gloveColorName} — ${state.gloveCollectionName}`;
   document.getElementById("gloveColorHex").textContent = state.gloveColorHex;
 
-  if (typeof renderBackStyleSelector === "function") {
-    renderBackStyleSelector();
-  }
+if (typeof renderBackStyleSelector === "function") {
+  renderBackStyleSelector();
 }
+if (typeof renderSkirtWaistSelector === "function") {
+  renderSkirtWaistSelector();
+}
+
+}
+window.syncAllUIState = syncAllUIState;
+
 
 // 1. Reset All -> Everything "none" and "sleeveless"
 const resetAllBtn = document.getElementById("resetAllBtn");
@@ -4679,41 +5050,52 @@ state.gloveId = "none"; // keep if any legacy UI references it
   });
 }
 
-// 2. Randomize Dress Button
+// 2. Randomize Dress Button (Single listener — make sure no duplicate copy exists!)
 const randomizeBtn = document.getElementById("randomizeBtn");
-if (randomizeBtn) {
+if (randomizeBtn && !randomizeBtn.dataset.bound) {
+  randomizeBtn.dataset.bound = "true";
   randomizeBtn.addEventListener("click", () => {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const pickActive = (arr) => pick(arr.filter(item => item.id !== "none" && !item.isNone));
 
-    // Randomize silhouettes (garments biased toward showing a full outfit)
-    const meshPick = pickActive(DESIGN_LAYERS.meshNecklines);
-    state.meshId = meshPick.id;
-    state.meshSleeveId = pick(DESIGN_LAYERS.meshSleeves).id;
-
+    // 1. Pick Bodice first so allowedMeshes rules apply cleanly
     const bodicePick = pickActive(DESIGN_LAYERS.bodices);
     state.bodiceId = bodicePick.id;
     if (bodicePick.backs && bodicePick.backs.length > 0) {
       state.backBodiceId = pick(bodicePick.backs);
     }
 
+    // 2. Pick a valid Mesh from the bodice's allowedMeshes list
+    const allowed = bodicePick.allowedMeshes || ["none"];
+    state.meshId = pick(allowed);
+    state.meshSleeveId = state.meshId === "none" ? "none" : pick(DESIGN_LAYERS.meshSleeves).id;
+
+    // 3. Optional Collar (25% chance)
+    state.collarId = (DESIGN_LAYERS.collars && Math.random() < 0.25) ? "highneck_collar" : "none";
+
+    // 4. Gloves (35% chance)
     if (Math.random() < 0.35) {
-  state.gloveLengthId = pickActive(DESIGN_LAYERS.meshSleeves).id;
-  state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
-} else {
-  state.gloveLengthId = "none";
-  state.gloveHandId = "none";
-}
+      state.gloveLengthId = pickActive(DESIGN_LAYERS.meshSleeves).id;
+      state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
+    } else {
+      state.gloveLengthId = "none";
+      state.gloveHandId = "none";
+    }
 
-    state.skirtWaistId = pick(DESIGN_LAYERS.skirtWaists).id;
+    // 5. Skirt Hem + Waistline
     state.skirtId = pick(DESIGN_LAYERS.skirtHems).id;
-    state.gloveId = Math.random() < 0.35 ? pickActive(DESIGN_LAYERS.gloves).id : "none";
+    state.skirtWaistId = pick(DESIGN_LAYERS.skirtWaists).id;
 
-    // Randomize colors from your existing palettes
+    // 6. Randomize Colors (including independent Sleeve color)
     const meshSwatch = pick(UNIFIED_MESH_COLORS);
     state.meshColorName = meshSwatch.name;
     state.meshColorHex = meshSwatch.hex;
     state.meshCollectionName = meshSwatch.collection || "PW8 Mesh";
+
+    const sleeveSwatch = Math.random() < 0.65 ? meshSwatch : pick(UNIFIED_MESH_COLORS);
+    state.sleeveColorName = sleeveSwatch.name;
+    state.sleeveColorHex = sleeveSwatch.hex;
+    state.sleeveCollectionName = sleeveSwatch.collection || "PW8 Mesh";
 
     const bodiceSwatch = pick(UNIFIED_BODICE_COLORS);
     state.bodiceColorName = bodiceSwatch.name;
@@ -4735,6 +5117,7 @@ if (randomizeBtn) {
     renderDress();
   });
 }
+
 
 renderDress();
 }

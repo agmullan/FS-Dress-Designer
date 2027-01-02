@@ -1612,21 +1612,23 @@ cursor: pointer;
       <div class="control-group" id="sleevesControlGroup">
         <div class="section-header">
           <h2>Sleeves</h2>
-          <div class="header-controls">
-            <button type="button" class="match-skin-btn" data-match-target="sleeve" title="Match closest PW8 Neutral to skin tone">Match Skin</button>
+                   <div class="header-controls">
+<button type="button" class="match-dress-btn" data-match-target="sleeve" title="Match closest Power Mesh to bodice color">Match Dress</button>
             <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="sleeveColorDrawer" title="Change sleeve mesh shade">
               <span class="color-chip-preview" id="sleeveColorChip" style="background: #d6a67e;"></span>
               <span class="pill-color-text" id="sleeveColorName">Honey Beige</span>
               <span class="pill-caret color-bar-action">▾</span>
             </button>
           </div>
+
         </div>
         <div class="color-drawer" id="sleeveColorDrawer">
           <div class="filter-pills" id="sleeveFilterPills"></div>
           <div class="swatch-grid" id="sleeveSwatchGrid"></div>
         </div>
 
-        <div class="icon-strip" id="meshSleeveStrip"></div>
+        <div class="icon-strip" id="sleeveStyleStrip"></div>
+        <div class="back-style-row" id="sleeveLengthRow" style="display: none;"></div>
         <span class="hex-hidden" id="sleeveColorHex">#d6a67e</span>
       </div>
 
@@ -1909,37 +1911,41 @@ meshNecklines: [
   }
 ],
 
-  meshSleeves: [
-    { id: "none", label: "None", src: null, backSrc: null },
+  sleeveStyles: [
+    { id: "none", label: "None", isNone: true, lengths: [] },
     {
-      id: "short",
-      label: "Short",
+      id: "fitted",
+      label: "Fitted",
       src: "seams/sleeve_short.png",
-      backSrc: "seams/seam_sleeve_short_back.png",
-      thumbClass: "zoom-mesh"
+      thumbClass: "zoom-mesh",
+      unclipped: false,
+      lengths: [
+        { id: "short", label: "Short", src: "seams/sleeve_short.png", backSrc: "seams/seam_sleeve_short_back.png" },
+        { id: "half", label: "Half", src: "seams/sleeve_half.png", backSrc: "seams/seam_sleeve_half_back.png" },
+        { id: "threequarter", label: "3/4", src: "seams/sleeve_threequarter.png", backSrc: "seams/seam_sleeve_threequarter_back.png" },
+        { id: "long", label: "Long", src: "seams/sleeve_long.png", backSrc: "seams/seam_sleeve_long_back.png" }
+      ]
     },
     {
-      id: "half",
-      label: "Half Sleeve",
-      src: "seams/sleeve_half.png",
-      backSrc: "seams/seam_sleeve_half_back.png",
-      thumbClass: "zoom-mesh"
-    },
-    {
-      id: "threequarter",
-      label: "3/4 Sleeve",
-      src: "seams/sleeve_threequarter.png",
-      backSrc: "seams/seam_sleeve_threequarter_back.png",
-      thumbClass: "zoom-mesh"
-    },
-    {
-      id: "long",
-      label: "Long",
-      src: "seams/sleeve_long.png",
-      backSrc: "seams/seam_sleeve_long_back.png",
-      thumbClass: "zoom-mesh"
+      id: "bell",
+      label: "Bell",
+      src: "gloves/hand_bell.png",
+      thumbClass: "zoom-mesh",
+      unclipped: true,
+      lengths: [
+        {
+          id: "long",
+          label: "Long",
+          src: "gloves/hand_bell.png",
+          backSrc: "gloves/hand_bell_back.png",
+          flareSeedsFront: [[135, 1340], [1065, 1340], [240, 1365], [960, 1310]],
+          flareSeedsBack: [[259, 1204], [1000, 1404], [168, 1383], [915, 1227]]
+        }
+      ]
     }
   ],
+
+
 
 
 
@@ -2696,31 +2702,7 @@ function syncGloveOptionsForSleeves() {
 
 
 
-function getMeshSeamConfig(isBack, meshObj, sleeveObj) {
-  const viewKey = isBack ? "back" : "front";
-  const seeds = MANNEQUIN_SEEDS[viewKey];
 
-  const seamPaths = [
-    isBack ? DESIGN_LAYERS.seams.legholesBack : DESIGN_LAYERS.seams.legholesFront,
-    isBack ? meshObj.backSrc : meshObj.src
-  ];
-
-  const isSleeveless = !sleeveObj || sleeveObj.id === "sleeveless";
-  if (isSleeveless) {
-    seamPaths.push(isBack ? DESIGN_LAYERS.seams.sleevelessBack : DESIGN_LAYERS.seams.sleevelessFront);
-  } else {
-    seamPaths.push(isBack ? sleeveObj.backSrc : sleeveObj.src);
-  }
-
-  // Always fill the chest; add upper-arm seed points if sleeves are active AND separated (like Raglan)
-  const seedPoints = [seeds.chest];
-  if (!isSleeveless && meshObj.separatesSleeves) {
-    seedPoints.push(seeds.leftArm, seeds.rightArm);
-  }
-
-  const cacheKey = `mesh_${viewKey}_${meshObj.id}_${isSleeveless ? "sleeveless" : sleeveObj.id}`;
-  return { seamPaths: seamPaths.filter(Boolean), seedPoints, cacheKey };
-}
 
 
 
@@ -2735,6 +2717,8 @@ gloveHandId: "none",   // "none" (standard mannequin wrist/hand) | "bell" | "fin
   sleeveCollectionName: "PW8 Neutrals",
   sleeveColorName: "Honey Beige",
   sleeveColorHex: "#d6a67e",
+  sleeveStyleId: "none", // "none" | "fitted" | "bell" (plus future "balloon", "flutter", "slit")
+  meshSleeveId: "none",  // "none" | "short" | "half" | "threequarter" | "long"
 
 
           collarId: "none", // "none" | "highneck_collar"
@@ -3503,6 +3487,7 @@ async function renderDress() {
 
   // Enforce rules: No mesh -> No sleeves; Glove gap rule; Skirt hem -> valid Skirt waist
   if (!state.meshId || state.meshId === "none") {
+    state.sleeveStyleId = "none";
     state.meshSleeveId = "none";
   }
   const sleeveReach = SLEEVE_REACH_LEVEL[state.meshSleeveId] ?? 0;
@@ -3513,8 +3498,11 @@ async function renderDress() {
     state.skirtWaistId = DESIGN_LAYERS.skirtWaists[0].id;
   }
 
-  const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId) || {id: "none"};
-  const sleeveObj = DESIGN_LAYERS.meshSleeves.find(s => s.id === state.meshSleeveId) || DESIGN_LAYERS.meshSleeves[0];
+  const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId) || { id: "none" };
+  const sleeveStyleObj = (DESIGN_LAYERS.sleeveStyles || []).find(s => s.id === state.sleeveStyleId) || { id: "none", lengths: [] };
+  const sleeveLenObj = (sleeveStyleObj.lengths || []).find(l => l.id === state.meshSleeveId) || null;
+
+
   const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || {id: "none"};
   const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId) || {id: "none"};
   const skirtWaistObj = DESIGN_LAYERS.skirtWaists.find(w => w.id === state.skirtWaistId) || DESIGN_LAYERS.skirtWaists[0];
@@ -3529,7 +3517,10 @@ async function renderDress() {
   const shadingSrc = isBack ? DESIGN_LAYERS.mannequinBackShading : DESIGN_LAYERS.mannequinShading;
   const legholesSrc = isBack ? DESIGN_LAYERS.seams.legholesBack : DESIGN_LAYERS.seams.legholesFront;
   const meshSrc = meshObj && meshObj.id !== "none" ? (isBack ? meshObj.backSrc : meshObj.src) : null;
-  const sleeveSrc = sleeveObj && sleeveObj.id !== "none" ? (isBack ? sleeveObj.backSrc : sleeveObj.src) : null;
+    const sleeveSrc = (sleeveStyleObj.id !== "none" && sleeveLenObj)
+    ? (isBack ? sleeveLenObj.backSrc : sleeveLenObj.src)
+    : null;
+
   const bodiceSrc = bodiceObj && bodiceObj.id !== "none"
           ? (isBack ? (backBodiceObj ? backBodiceObj.src : null) : bodiceObj.src)
           : null;
@@ -3632,7 +3623,7 @@ async function renderDress() {
 
   // Layer 2A: Illusion Mesh Torso
   if (meshImg && meshObj.id !== "none") {
-    const isSleeveless = !sleeveObj || sleeveObj.id === "none" || !sleeveImg;
+    const isSleeveless = !sleeveLenObj || sleeveStyleObj.id === "none" || !sleeveImg;
 
     const stackImages = [mannequinOutline, legholesImg, meshImg];
     const visibleSeams = [legholesImg, meshImg];
@@ -3643,32 +3634,37 @@ async function renderDress() {
     }
 
     const torsoMeshLayer = renderMeshPiece(
-            meshImg,
-            `mesh_torso_${viewKey}_${meshObj.id}_${isSleeveless ? "none" : sleeveObj.id}`,
-            state.meshColorHex,
-            shadingInfo,
-            mannequinMask,
-            {
-              images: stackImages,
-              visibleSeams,
-              seedPoints: [seeds.chest, seeds.stomach]
-            }
+      meshImg,
+      `mesh_torso_${viewKey}_${meshObj.id}_${isSleeveless ? "none" : `${sleeveStyleObj.id}_${sleeveLenObj.id}`}`,
+      state.meshColorHex,
+      shadingInfo,
+      mannequinMask,
+      {
+        images: stackImages,
+        visibleSeams,
+        seedPoints: [seeds.chest, seeds.stomach]
+      }
     );
     ctx.drawImage(torsoMeshLayer, 0, 0);
 
-    // Layer 2B: Mesh Sleeves (independent color via state.sleeveColorHex)
+    // Layer 2B: Mesh Sleeves (supports Fitted + unclipped Bell/Balloon flares)
     if (!isSleeveless) {
+      const extraFlares = isBack
+        ? (sleeveLenObj.flareSeedsBack || [])
+        : (sleeveLenObj.flareSeedsFront || []);
+      const sleeveSeeds = [seeds.leftArm, seeds.rightArm, ...extraFlares].filter(Boolean);
+
       const sleeveMeshLayer = renderMeshPiece(
-              sleeveImg,
-              `mesh_sleeves_${viewKey}_${meshObj.id}_${sleeveObj.id}`,
-              state.sleeveColorHex || state.meshColorHex,
-              shadingInfo,
-              mannequinMask,
-              {
-                images: stackImages,
-                visibleSeams: [sleeveImg],
-                seedPoints: [seeds.leftArm, seeds.rightArm]
-              }
+        sleeveImg,
+        `mesh_sleeves_${viewKey}_${meshObj.id}_${sleeveStyleObj.id}_${sleeveLenObj.id}`,
+        state.sleeveColorHex || state.meshColorHex,
+        shadingInfo,
+        sleeveStyleObj.unclipped ? null : mannequinMask,
+        {
+          images: stackImages,
+          visibleSeams: [sleeveImg],
+          seedPoints: sleeveSeeds
+        }
       );
       ctx.drawImage(sleeveMeshLayer, 0, 0);
     }
@@ -3867,7 +3863,8 @@ async function renderDress() {
               ? `${isBack && backBodiceObj ? backBodiceObj.label : bodiceObj.label} (${state.bodiceColorName})`
               : "No Bodice",
       meshObj && meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
-      sleeveObj && sleeveObj.id !== "none" ? `${sleeveObj.label} (${state.sleeveColorName})` : null,
+          sleeveLenObj ? `${sleeveLenObj.label} ${sleeveStyleObj.label} (${state.sleeveColorName})` : null,
+
       skirtObj && skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
       gloveLenObj && gloveLenObj.id !== "none" ? `${gloveLenObj.label} Gloves (${state.gloveColorName})` : null,
       totalStoneCount > 0 ? `${totalStoneCount} Crystal${totalStoneCount === 1 ? "" : "s"}` : null
@@ -3922,6 +3919,7 @@ if (resetAllBtn) {
     state.skinHex = "#e0ac69";
     state.meshId = "none";
     state.meshSleeveId = "none";
+    state.sleeveStyleId = "none";
     state.meshCollectionName = "PW8 Neutrals";
     state.meshColorName = "Honey Beige";
     state.meshColorHex = "#d6a67e";
@@ -4012,7 +4010,7 @@ function buildIconStrip(containerId, items, stateKey) {
         (
           stateKey === "bodiceId" ||
           stateKey === "meshId" ||
-          stateKey === "meshSleeveId" ||
+          stateKey === "sleeveStyleId" ||
           stateKey === "skirtId" ||
           stateKey === "gloveLengthId"
         ) &&
@@ -4375,25 +4373,29 @@ function updateLabel() {
 
 
       // Horizontal Icon Strips
-buildIconStrip("meshIconStrip", DESIGN_LAYERS.meshNecklines, "meshId");
-buildIconStrip("meshSleeveStrip", DESIGN_LAYERS.meshSleeves, "meshSleeveId");
-
-
-
+      buildIconStrip("meshIconStrip", DESIGN_LAYERS.meshNecklines, "meshId");
+      buildIconStrip("sleeveStyleStrip", DESIGN_LAYERS.sleeveStyles, "sleeveStyleId");
       buildIconStrip("bodiceIconStrip", DESIGN_LAYERS.bodices, "bodiceId");
       buildIconStrip("skirtIconStrip", DESIGN_LAYERS.skirtHems, "skirtId");
+      buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, "gloveLengthId");
+      buildIconStrip("collarIconStrip", DESIGN_LAYERS.collars, "collarId");
 
+      syncMeshOptionsForBodice();
 
-      buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, "gloveLengthId");
-buildIconStrip("gloveHandStrip", DESIGN_LAYERS.gloveHands, "gloveHandId");
-
-buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, "gloveLengthId");
-populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, [
-  DESIGN_LAYERS.mannequinOutline
-]);
-
-syncMeshOptionsForBodice();
-
+      // Generate composite preview thumbnails for modular open-seam strips
+      populateCompositeThumbnails("meshIconStrip", DESIGN_LAYERS.meshNecklines, [
+        DESIGN_LAYERS.mannequinOutline,
+        DESIGN_LAYERS.seams.legholesFront
+      ]);
+      populateCompositeThumbnails("sleeveStyleStrip", DESIGN_LAYERS.sleeveStyles, [
+        DESIGN_LAYERS.mannequinOutline
+      ]);
+      populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, [
+        DESIGN_LAYERS.mannequinOutline
+      ]);
+      populateCompositeThumbnails("collarIconStrip", DESIGN_LAYERS.collars, [
+        DESIGN_LAYERS.mannequinOutline
+      ]);
 
 populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, [
   DESIGN_LAYERS.mannequinOutline
@@ -4513,6 +4515,61 @@ function renderSkirtWaistSelector() {
   });
 
   waistRow.appendChild(pillsWrap);
+}
+function renderSleeveLengthSelector() {
+  const lenRow = document.getElementById("sleeveLengthRow");
+  if (!lenRow) return;
+  lenRow.innerHTML = "";
+
+  const hasMesh = state.meshId && state.meshId !== "none";
+  const styleObj = (DESIGN_LAYERS.sleeveStyles || []).find(s => s.id === state.sleeveStyleId);
+
+  if (!hasMesh || !styleObj || styleObj.id === "none" || !styleObj.lengths || styleObj.lengths.length === 0) {
+    state.sleeveStyleId = "none";
+    state.meshSleeveId = "none";
+    lenRow.style.display = "none";
+    return;
+  }
+
+  // Ensure current meshSleeveId is valid for this sleeve style (e.g. Bell -> Long)
+  if (!styleObj.lengths.some(l => l.id === state.meshSleeveId)) {
+    state.meshSleeveId = styleObj.lengths[0].id;
+  }
+
+  lenRow.style.display = "flex";
+
+  const label = document.createElement("span");
+  label.className = "back-style-label";
+  label.textContent = "Length:";
+  lenRow.appendChild(label);
+
+  if (styleObj.lengths.length === 1) {
+    const singleLen = styleObj.lengths[0];
+    const note = document.createElement("span");
+    note.className = "back-locked-note";
+    note.textContent = singleLen.label;
+    lenRow.appendChild(note);
+  } else {
+    const pillsWrap = document.createElement("div");
+    pillsWrap.className = "back-style-pills";
+
+    styleObj.lengths.forEach(lObj => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "back-cut-pill" + (lObj.id === state.meshSleeveId ? " active" : "");
+      pill.textContent = lObj.label;
+      pill.addEventListener("click", () => {
+        state.meshSleeveId = lObj.id;
+        if (typeof window.syncAllUIState === "function") {
+          window.syncAllUIState();
+        }
+        renderDress();
+      });
+      pillsWrap.appendChild(pill);
+    });
+
+    lenRow.appendChild(pillsWrap);
+  }
 }
 
       function renderBackStyleSelector() {
@@ -5107,12 +5164,13 @@ document.getElementById("gloveColorName").textContent = `${match.name} — ${mat
 document.getElementById("gloveColorHex").textContent = match.hex;
 }
           else if (target === "sleeve") {
-  state.sleeveColorName = match.name;
-  state.sleeveCollectionName = match.collection;
-  state.sleeveColorHex = match.hex;
-  document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
-  document.getElementById("sleeveColorHex").textContent = match.hex;
-}
+            state.sleeveColorName = match.name;
+            state.sleeveCollectionName = match.collection;
+            state.sleeveColorHex = match.hex;
+            document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("sleeveColorHex").textContent = match.hex;
+          }
+
 
 renderDress();
 });
@@ -5152,11 +5210,18 @@ renderDress();
             state.gloveColorHex = match.hex;
             document.getElementById("gloveColorName").textContent = `${match.name} — ${match.collection}`;
             document.getElementById("gloveColorHex").textContent = match.hex;
+          } else if (target === "sleeve") {
+            state.sleeveColorName = match.name;
+            state.sleeveCollectionName = match.collection;
+            state.sleeveColorHex = match.hex;
+            document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("sleeveColorHex").textContent = match.hex;
           }
 
           renderDress();
         });
       });
+
 
       // Close any open color picker drawer (or stone builder drawer) when clicking outside of it
       document.addEventListener("click", (e) => {
@@ -5204,9 +5269,13 @@ function syncAllUIState() {
   }
 
    const hasMesh = state.meshId && state.meshId !== "none";
-  if (!hasMesh) {
-    state.meshSleeveId = "none";
-  }
+if (!hasMesh) {
+  state.sleeveStyleId = "none";
+  state.meshSleeveId = "none";
+}
+renderSleeveLengthSelector();
+
+
   if (typeof syncGloveOptionsForSleeves === "function") {
     syncGloveOptionsForSleeves();
   }
@@ -5220,7 +5289,7 @@ function syncAllUIState() {
 
   const activeIds = {
     meshIconStrip: state.meshId,
-    meshSleeveStrip: state.meshSleeveId,
+   sleeveStyleStrip: state.sleeveStyleId,
     bodiceIconStrip: state.bodiceId,
     skirtIconStrip: state.skirtId,
     gloveLengthStrip: state.gloveLengthId,
@@ -5261,16 +5330,22 @@ if (typeof renderSkirtWaistSelector === "function") {
 window.syncAllUIState = syncAllUIState;
 
 
-// 1. Reset All -> Everything "none" and "sleeveless"
+// 1. Reset All -> Everything "none"
 const resetAllBtn = document.getElementById("resetAllBtn");
-if (resetAllBtn) {
+if (resetAllBtn && !resetAllBtn.dataset.bound) {
+  resetAllBtn.dataset.bound = "true";
   resetAllBtn.addEventListener("click", () => {
     state.skinHex = "#e0ac69";
     state.meshId = "none";
-    state.meshSleeveId = "sleeveless";
+    state.sleeveStyleId = "none";
+    state.meshSleeveId = "none";
     state.meshCollectionName = "PW8 Neutrals";
     state.meshColorName = "Honey Beige";
     state.meshColorHex = "#d6a67e";
+
+    state.sleeveCollectionName = "PW8 Neutrals";
+    state.sleeveColorName = "Honey Beige";
+    state.sleeveColorHex = "#d6a67e";
 
     state.bodiceId = "none";
     state.bodiceCollectionName = "NTL1 Classic";
@@ -5278,12 +5353,16 @@ if (resetAllBtn) {
     state.bodiceColorName = "Real Royal";
     state.bodiceColorHex = "#1e50ff";
 
+    state.collarId = "none";
+
     state.skirtWaistId = DESIGN_LAYERS.skirtWaists[0].id;
     state.skirtId = "none";
     state.skirtCollectionName = "Classic";
     state.skirtColorName = "Real Royal";
     state.skirtColorHex = "#1e50ff";
 
+    state.gloveLengthId = "none";
+    state.gloveHandId = "none";
     state.gloveId = "none";
     state.gloveCollectionName = "Classic";
     state.gloveColorName = "Real Royal";
@@ -5296,17 +5375,12 @@ if (resetAllBtn) {
     if (typeof updateStoneCount === "function") updateStoneCount();
     setZoom(1.0);
 
-    state.gloveLengthId = "none";
-state.gloveHandId = "none";
-state.gloveId = "none"; // keep if any legacy UI references it
-
-
     syncAllUIState();
     renderDress();
   });
 }
 
-// 2. Randomize Dress Button (Single listener — make sure no duplicate copy exists!)
+// 2. Randomize Dress Button (with pick & pickActive included)
 const randomizeBtn = document.getElementById("randomizeBtn");
 if (randomizeBtn && !randomizeBtn.dataset.bound) {
   randomizeBtn.dataset.bound = "true";
@@ -5324,12 +5398,23 @@ if (randomizeBtn && !randomizeBtn.dataset.bound) {
     // 2. Pick a valid Mesh from the bodice's allowedMeshes list
     const allowed = bodicePick.allowedMeshes || ["none"];
     state.meshId = pick(allowed);
-    state.meshSleeveId = state.meshId === "none" ? "none" : pick(DESIGN_LAYERS.meshSleeves).id;
 
-    // 3. Optional Collar (25% chance)
+    // 3. Pick Sleeve Style & valid Length (or "none" if Mesh is "none")
+    if (state.meshId === "none") {
+      state.sleeveStyleId = "none";
+      state.meshSleeveId = "none";
+    } else {
+      const stylePick = pick(DESIGN_LAYERS.sleeveStyles);
+      state.sleeveStyleId = stylePick.id;
+      state.meshSleeveId = stylePick.lengths && stylePick.lengths.length > 0
+        ? pick(stylePick.lengths).id
+        : "none";
+    }
+
+    // 4. Optional Collar (25% chance)
     state.collarId = (DESIGN_LAYERS.collars && Math.random() < 0.25) ? "highneck_collar" : "none";
 
-    // 4. Gloves (35% chance, filtered to keep at least 1 level of gap from sleeves)
+    // 5. Gloves (35% chance, filtered to keep at least 1 level of gap from sleeves)
     const activeSleeveReach = SLEEVE_REACH_LEVEL[state.meshSleeveId] ?? 0;
     const allowedRandomGloves = DESIGN_LAYERS.gloveLengths.filter(
       g => g.id !== "none" && !g.isNone && (GLOVE_START_LEVEL[g.id] ?? 99) > activeSleeveReach
@@ -5343,13 +5428,11 @@ if (randomizeBtn && !randomizeBtn.dataset.bound) {
       state.gloveHandId = "none";
     }
 
-
-
-    // 5. Skirt Hem + Waistline
+    // 6. Skirt Hem + Waistline
     state.skirtId = pick(DESIGN_LAYERS.skirtHems).id;
     state.skirtWaistId = pick(DESIGN_LAYERS.skirtWaists).id;
 
-    // 6. Randomize Colors (including independent Sleeve color)
+    // 7. Randomize Colors
     const meshSwatch = pick(UNIFIED_MESH_COLORS);
     state.meshColorName = meshSwatch.name;
     state.meshColorHex = meshSwatch.hex;
@@ -5380,6 +5463,8 @@ if (randomizeBtn && !randomizeBtn.dataset.bound) {
     renderDress();
   });
 }
+
+
 
 
 renderDress();

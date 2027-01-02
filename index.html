@@ -1839,6 +1839,10 @@ const BACK_STYLES = {
       mannequinBackShading: "mannequin_back_shading.png",
       noneIconSrc: "icons/none.png",
 
+        mystiqueMap: "textures/mystique_map.png",
+  sparklesMap: "textures/sparkles_map.png",
+
+
 
   gloveLengths: [
     { id: "none", label: "None", src: null, backSrc: null, isNone: true },
@@ -2420,6 +2424,18 @@ const GLOVE_START_LEVEL = {
       { name: "New Amethyst/Purple", collection: "Sparkles Foil", family: "sparkles", finish: "sparkles", hex: "#581c87", sparkleColor: "#c084fc" },
       { name: "Eggplant/Purple", collection: "Sparkles Foil", family: "sparkles", finish: "sparkles", hex: "#3b0764", sparkleColor: "#a855f7" },
 
+            // Mystique Foiled Spandex collection
+{ name: "Deepsea/Titanium", hex: "#1b365d", foilHex: "#8d99ae", collection: "Mystique", finish: "foil" },
+{ name: "Lilac/Baby Blue", hex: "#9d8df1", foilHex: "#a2d2ff", collection: "Mystique", finish: "foil" },
+{ name: "Burgundy/Turquoise", hex: "#5c1428", foilHex: "#2ec4b6", collection: "Mystique", finish: "foil" },
+{ name: "Army/Mint", hex: "#3f4a3c", foilHex: "#80ed99", collection: "Mystique", finish: "foil" },
+{ name: "Silver/Silver", hex: "#c0c5ce", collection: "Mystique", finish: "foil" },
+  { name: "White/Silver", hex: "#f4f6f8", foilHex: "#c9d1d9", collection: "Mystique", family: "foil", finish: "foil" },
+  { name: "Black/Gold", hex: "#141414", foilHex: "#e6b83a", collection: "Mystique", family: "foil", finish: "foil" },
+  { name: "Deepsea/Titanium", hex: "#1a355b", foilHex: "#8c98ad", collection: "Mystique", family: "foil", finish: "foil" },
+  { name: "Turquoise/Turquoise", hex: "#00a8b5", foilHex: null, collection: "Mystique", family: "foil", finish: "foil" }
+
+
 ];
 
 
@@ -2743,7 +2759,7 @@ collarFinish: "matte",
       bodiceFinish: "matte",
       bodiceColorName: "Real Royal",
       bodiceColorHex: "#1e50ff",
-
+bodiceFoilHex: null,
 
       frontStones: [],
       backStones: [],
@@ -2841,6 +2857,63 @@ skirtWaistId: "curved", // default waistline ID
       pCtx.fillRect(5, 3, 1, 1);
       return pCanvas;
     }
+
+    // 1. Mystique Nylon: Tightly packed metallic foil micro-dots
+const mystiqueFoilTile = (() => {
+  const c = document.createElement("canvas");
+  c.width = 16;
+  c.height = 16;
+  const cx = c.getContext("2d");
+
+  // Offset grid of tiny reflective foil dots
+  const dots = [
+    [2, 2], [6, 2], [10, 2], [14, 2],
+    [4, 6], [8, 6], [12, 6], [16, 6],
+    [2, 10], [6, 10], [10, 10], [14, 10],
+    [4, 14], [8, 14], [12, 14], [16, 14]
+  ];
+  cx.fillStyle = "rgba(255, 255, 255, 0.28)";
+  for (const [x, y] of dots) {
+    cx.beginPath();
+    cx.arc(x, y, 1.15, 0, Math.PI * 2);
+    cx.fill();
+  }
+  return c;
+})();
+
+// 2. Sparkles Nylon: Multi-size metallic & holographic micro-glitter flakes
+const sparklesGlitterTile = (() => {
+  const c = document.createElement("canvas");
+  c.width = 96;
+  c.height = 96;
+  const cx = c.getContext("2d");
+
+  // Deterministic pseudo-random glitter flakes so pattern stays consistent across renders
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  const tints = [
+    "rgba(255, 255, 255, 0.85)", // Bright silver-white glint
+    "rgba(255, 255, 255, 0.55)", // Soft shimmer
+    "rgba(210, 240, 255, 0.70)", // Cool icy glint
+    "rgba(255, 225, 245, 0.65)", // Subtle rose-iridescent glint
+    "rgba(255, 250, 210, 0.65)"  // Subtle champagne-gold glint
+  ];
+
+  for (let i = 0; i < 190; i++) {
+    const x = rand() * 96;
+    const y = rand() * 96;
+    const size = 0.7 + rand() * 1.1;
+    cx.fillStyle = tints[Math.floor(rand() * tints.length)];
+    cx.fillRect(x, y, size, size);
+  }
+  return c;
+})();
+
+
 
     const meshGrainTile = createMeshGrainPattern();
 
@@ -3145,15 +3218,120 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
     }
 
 
-    /**
-     * Renders opaque nylon fabric pieces (Bodice, Collar) with soft luster or Mystique foil sheen
-     */
-function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo, seamStack = null, clipMask = null) {
+
+
+const foilMapCache = new Map();
+
+function getFoilMapData(img) {
+  if (!img) return null;
+  if (foilMapCache.has(img.src)) return foilMapCache.get(img.src);
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const cx = c.getContext("2d");
+  cx.drawImage(img, 0, 0);
+  const data = {
+    w: img.width,
+    h: img.height,
+    pixels: cx.getImageData(0, 0, img.width, img.height).data
+  };
+  foilMapCache.set(img.src, data);
+  return data;
+}
+
+function applyPbrFoilShader(maskCanvas, shadingInfo, hexColor, foilMapImg, mode = "mystique", foilHex = null) {
+  const w = maskCanvas.width;
+  const h = maskCanvas.height;
+  const base = hexToRgb(hexColor);
+  const foilRgb = foilHex ? hexToRgb(foilHex) : base;
+  const isTwoTone = Boolean(foilHex && foilHex.toLowerCase() !== hexColor.toLowerCase());
+  const map = getFoilMapData(foilMapImg);
+
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d");
+
+  const maskData = maskCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+  const resultImg = ctx.createImageData(w, h);
+  const dst = resultImg.data;
+  const { lumMap, avgLum, darkSpan, lightSpan } = shadingInfo;
+
+  const scale = 2.2;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const p = i * 4;
+      if (maskData[p + 3] === 0) continue;
+
+      const lum = lumMap[i];
+      const topo = lum < avgLum
+        ? -Math.min(1, (avgLum - lum) / darkSpan)
+        : Math.min(1, (lum - avgLum) / lightSpan);
+
+      let foilMask = 1.0;
+      let microSlope = 0;
+      if (map) {
+        const mx = Math.floor(x * scale) % map.w;
+        const my = Math.floor(y * scale) % map.h;
+        const mp = (my * map.w + mx) * 4;
+        foilMask = map.pixels[mp] / 255;
+
+        const mxNext = (mx + 1) % map.w;
+        const myNext = (my + 1) % map.h;
+        const hRight = map.pixels[(my * map.w + mxNext) * 4] / 255;
+        const hDown = map.pixels[(myNext * map.w + mx) * 4] / 255;
+        microSlope = ((foilMask - hRight) + (foilMask - hDown)) * 0.5;
+      }
+
+      // 1. Recessed Matte Tricot Base (primary hexColor)
+      const baseShade = 0.52 + topo * 0.22;
+      const matteR = base.r * baseShade;
+      const matteG = base.g * baseShade;
+      const matteB = base.b * baseShade;
+
+      // 2. Raised Metallic Foil Dot (brightened response so metallic foil pops on dark bases)
+      const specSignal = Math.max(0, Math.min(1, (topo + 0.55) * 0.72 + microSlope * 0.45));
+      const specCurve = Math.pow(specSignal, 1.15);
+      const foilGain = isTwoTone ? (0.68 + specCurve * 1.10) : (0.62 + specCurve * 1.05);
+      const whiteSpecular = 255 * Math.pow(specCurve, 1.85) * 0.68;
+
+      const foilR = foilRgb.r * foilGain + whiteSpecular;
+      const foilG = foilRgb.g * foilGain + whiteSpecular;
+      const foilB = foilRgb.b * foilGain + whiteSpecular;
+
+      const r = matteR + (foilR - matteR) * foilMask;
+      const g = matteG + (foilG - matteG) * foilMask;
+      const b = matteB + (foilB - matteB) * foilMask;
+
+      dst[p] = Math.max(0, Math.min(255, Math.round(r)));
+      dst[p + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      dst[p + 2] = Math.max(0, Math.min(255, Math.round(b)));
+      dst[p + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(resultImg, 0, 0);
+  return out;
+}
+
+function renderColoredPiece(
+  outlineImg,
+  cacheKey,
+  hexColor,
+  finish,
+  shadingInfo,
+  seamStack = null,
+  clipMask = null,
+  foilMapImg = null,
+  foilHex = null
+) {
   const mask = seamStack
     ? getInteriorMask(seamStack.images, cacheKey, seamStack.seedPoints)
     : getInteriorMask(outlineImg, cacheKey);
 
-  const w = mask.width;
+const w = mask.width;
   const h = mask.height;
 
   const layer = document.createElement("canvas");
@@ -3161,29 +3339,36 @@ function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo,
   layer.height = h;
   const lCtx = layer.getContext("2d");
 
-  const shadedFabric = applyContourShading(mask, shadingInfo, hexColor, {
-    shadowDepth: finish === "foil" ? 0.42 : 0.34,
-    highlightBoost: finish === "foil" ? 0.36 : 0.24,
-    warmShift: false
-  });
+  const isFoil = finish === "foil" || finish === "mystique";
+  const shadedFabric = (isFoil && foilMapImg)
+    ? applyPbrFoilShader(mask, shadingInfo, hexColor, foilMapImg, "mystique", foilHex)
+    : applyContourShading(mask, shadingInfo, hexColor, {
+        shadowDepth: isFoil ? 0.42 : 0.34,
+        highlightBoost: isFoil ? 0.36 : 0.24,
+        warmShift: false
+      });
+
   lCtx.drawImage(shadedFabric, 0, 0);
 
   lCtx.save();
   lCtx.globalCompositeOperation = "source-atop";
-  const grad = lCtx.createLinearGradient(w * 0.25, 0, w * 0.75, h);
-  if (finish === "foil") {
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.04)");
-    grad.addColorStop(0.42, "rgba(255, 255, 255, 0.36)");
-    grad.addColorStop(0.55, "rgba(255, 255, 255, 0.10)");
-    grad.addColorStop(1, "rgba(0, 0, 0, 0.18)");
-  } else {
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
-    grad.addColorStop(0.45, "rgba(255, 255, 255, 0.13)");
-    grad.addColorStop(0.60, "rgba(255, 255, 255, 0.02)");
-    grad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+  if (!isFoil || !foilMapImg) {
+    const grad = lCtx.createLinearGradient(w * 0.25, 0, w * 0.75, h);
+    if (isFoil) {
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.04)");
+      grad.addColorStop(0.42, "rgba(255, 255, 255, 0.36)");
+      grad.addColorStop(0.55, "rgba(255, 255, 255, 0.10)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0.18)");
+    } else {
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
+      grad.addColorStop(0.45, "rgba(255, 255, 255, 0.13)");
+      grad.addColorStop(0.60, "rgba(255, 255, 255, 0.02)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+    }
+
+    lCtx.fillStyle = grad;
+    lCtx.fillRect(0, 0, w, h);
   }
-  lCtx.fillStyle = grad;
-  lCtx.fillRect(0, 0, w, h);
 
   if (clipMask) {
     lCtx.globalCompositeOperation = "destination-in";
@@ -3193,7 +3378,7 @@ function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo,
 
   lCtx.save();
   lCtx.globalCompositeOperation = "source-over";
-  lCtx.globalAlpha = 0.55; // Softens the black seam border slightly over opaque fabric
+  lCtx.globalAlpha = 0.55;
   if (seamStack && Array.isArray(seamStack.visibleSeams)) {
     for (const sImg of seamStack.visibleSeams) {
       if (sImg) lCtx.drawImage(sImg, 0, 0);
@@ -3205,6 +3390,7 @@ function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo,
 
   return layer;
 }
+
 
 function renderGloveHandSelector() {
   const handRow = document.getElementById("gloveHandRow");
@@ -3501,13 +3687,12 @@ async function renderDress() {
   const sleeveStyleObj = (DESIGN_LAYERS.sleeveStyles || []).find(s => s.id === state.sleeveStyleId) || { id: "none", lengths: [] };
   const sleeveLenObj = (sleeveStyleObj.lengths || []).find(l => l.id === state.meshSleeveId) || null;
 
-
-  const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || {id: "none"};
-  const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId) || {id: "none"};
+  const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || { id: "none" };
+  const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId) || { id: "none" };
   const skirtWaistObj = DESIGN_LAYERS.skirtWaists.find(w => w.id === state.skirtWaistId) || DESIGN_LAYERS.skirtWaists[0];
-  const collarObj = (DESIGN_LAYERS.collars || []).find(c => c.id === state.collarId) || {id: "none"};
-  const gloveLenObj = (DESIGN_LAYERS.gloveLengths || []).find(s => s.id === state.gloveLengthId) || {id: "none"};
-  const gloveHandObj = (DESIGN_LAYERS.gloveHands || []).find(h => h.id === state.gloveHandId) || {id: "none"};
+  const collarObj = (DESIGN_LAYERS.collars || []).find(c => c.id === state.collarId) || { id: "none" };
+  const gloveLenObj = (DESIGN_LAYERS.gloveLengths || []).find(s => s.id === state.gloveLengthId) || { id: "none" };
+  const gloveHandObj = (DESIGN_LAYERS.gloveHands || []).find(h => h.id === state.gloveHandId) || { id: "none" };
 
   const isBack = state.view === "back";
   const backBodiceObj = BACK_STYLES[state.backBodiceId] || null;
@@ -3516,19 +3701,18 @@ async function renderDress() {
   const shadingSrc = isBack ? DESIGN_LAYERS.mannequinBackShading : DESIGN_LAYERS.mannequinShading;
   const legholesSrc = isBack ? DESIGN_LAYERS.seams.legholesBack : DESIGN_LAYERS.seams.legholesFront;
   const meshSrc = meshObj && meshObj.id !== "none" ? (isBack ? meshObj.backSrc : meshObj.src) : null;
-    const sleeveSrc = (sleeveStyleObj.id !== "none" && sleeveLenObj)
+  const sleeveSrc = (sleeveStyleObj.id !== "none" && sleeveLenObj)
     ? (isBack ? sleeveLenObj.backSrc : sleeveLenObj.src)
     : null;
-
   const bodiceSrc = bodiceObj && bodiceObj.id !== "none"
-          ? (isBack ? (backBodiceObj ? backBodiceObj.src : null) : bodiceObj.src)
-          : null;
+    ? (isBack ? (backBodiceObj ? backBodiceObj.src : null) : bodiceObj.src)
+    : null;
   const collarSrc = collarObj && collarObj.id !== "none" ? (isBack ? collarObj.backSrc : collarObj.src) : null;
   const skirtSrc = skirtObj && skirtObj.id !== "none" ? (isBack ? skirtObj.backSrc : skirtObj.src) : null;
   const skirtWaistSrc = skirtWaistObj ? (isBack ? skirtWaistObj.backSrc : skirtWaistObj.src) : null;
   const skirtBackPanelSrc = skirtObj && skirtObj.id !== "none"
-          ? (isBack ? skirtObj.backPanelBackSrc : skirtObj.backPanelSrc)
-          : null;
+    ? (isBack ? skirtObj.backPanelBackSrc : skirtObj.backPanelSrc)
+    : null;
   const gloveLenSrc = gloveLenObj && gloveLenObj.id !== "none" ? (isBack ? gloveLenObj.backSrc : gloveLenObj.src) : null;
   const gloveHandSrc = gloveHandObj && gloveHandObj.id !== "none" ? (isBack ? gloveHandObj.backSrc : gloveHandObj.src) : null;
 
@@ -3544,7 +3728,8 @@ async function renderDress() {
     skirtWaistImg,
     skirtBackPanelImg,
     gloveLenImg,
-    gloveHandImg
+    gloveHandImg,
+    mystiqueMapImg
   ] = await Promise.all([
     loadImage(outlineSrc),
     loadImage(shadingSrc),
@@ -3557,7 +3742,8 @@ async function renderDress() {
     loadImage(skirtWaistSrc),
     loadImage(skirtBackPanelSrc),
     loadImage(gloveLenSrc),
-    loadImage(gloveHandSrc)
+    loadImage(gloveHandSrc),
+    loadImage(DESIGN_LAYERS.mystiqueMap)
   ]);
 
   if (!mannequinOutline) {
@@ -3569,7 +3755,6 @@ async function renderDress() {
     return;
   }
 
-  // Define w, h, and targetH FIRST before using them anywhere!
   const skirtDy = (skirtObj && skirtObj.offsetY) || 0;
   const w = mannequinOutline.width;
   const h = mannequinOutline.height;
@@ -3588,29 +3773,23 @@ async function renderDress() {
   const mannequinMask = getInteriorMask(mannequinOutline, `${viewKey}_mannequin`);
   const shadingInfo = getShadingMap(mannequinMask, mannequinShading, w, h, viewKey);
 
-  // Layer 0.5: Back Skirt Panel (Option B — offset directly on drawImage)
+  // Layer 0.5: Back Skirt Panel
   if (skirtBackPanelImg && skirtObj.id !== "none") {
     const backPanelLayer = renderSheerSkirtOverlay(
-            skirtBackPanelImg,
-            `skirt_backpanel_${viewKey}_${skirtObj.id}`,
-            state.skirtColorHex,
-            shadingInfo
+      skirtBackPanelImg,
+      `skirt_backpanel_${viewKey}_${skirtObj.id}`,
+      state.skirtColorHex,
+      shadingInfo
     );
     ctx.drawImage(backPanelLayer, 0, skirtDy);
   }
 
   // Layer 1: Shaded skin fill + plastic highlight + mannequin outline
-  const skinRgb = hexToRgb(state.skinHex);
-  const skinLuma = (0.299 * skinRgb.r + 0.587 * skinRgb.g + 0.114 * skinRgb.b) / 255;
-  // Soften shadows on very fair skin (luma > 0.72 -> ~0.18), keep full depth on medium/deep skin (~0.36)
-  const adaptiveSkinShadow = Math.max(0.18, 0.38 - Math.max(0, skinLuma - 0.55) * 0.52);
-
   const skinFill = applyContourShading(mannequinMask, shadingInfo, state.skinHex, {
-    shadowDepth: adaptiveSkinShadow,
+    shadowDepth: 0.38,
     highlightBoost: 0.34,
     warmShift: true
   });
-
   ctx.drawImage(skinFill, 0, 0);
 
   ctx.save();
@@ -3652,7 +3831,7 @@ async function renderDress() {
     );
     ctx.drawImage(torsoMeshLayer, 0, 0);
 
-    // Layer 2B: Mesh Sleeves (supports Fitted + unclipped Bell/Balloon flares)
+    // Layer 2B: Mesh Sleeves
     if (!isSleeveless) {
       const extraFlares = isBack
         ? (sleeveLenObj.flareSeedsBack || [])
@@ -3675,7 +3854,7 @@ async function renderDress() {
     }
   }
 
-  // Layer 3: Mesh Gloves (Accessories Tab: Length + Hand Style)
+  // Layer 3: Mesh Gloves (Accessories Tab)
   if (gloveLenImg && gloveLenObj.id !== "none") {
     const gloveSeeds = [
       seeds.leftWrist || seeds.leftPalm || [],
@@ -3688,59 +3867,62 @@ async function renderDress() {
     const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
 
     const meshGloveLayer = renderMeshPiece(
-            gloveLenImg,
-            `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
-            state.gloveColorHex,
-            shadingInfo,
-            gloveHandObj.unclipped ? null : mannequinMask,
-            {
-              images: stackImages,
-              visibleSeams,
-              seedPoints: gloveSeeds
-            }
+      gloveLenImg,
+      `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
+      state.gloveColorHex,
+      shadingInfo,
+      gloveHandObj.unclipped ? null : mannequinMask,
+      {
+        images: stackImages,
+        visibleSeams,
+        seedPoints: gloveSeeds
+      }
     );
     ctx.drawImage(meshGloveLayer, 0, 0);
   }
 
-  // Layer 4: Opaque Nylon Bodice
+  // Layer 4: Opaque Nylon / Mystique Bodice
   if (bodiceImg && bodiceObj.id !== "none") {
     const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal && typeof flipImageHorizontal === "function")
-            ? flipImageHorizontal(bodiceImg)
-            : bodiceImg;
+      ? flipImageHorizontal(bodiceImg)
+      : bodiceImg;
     const stomachSeed = seeds.stomach || [];
 
     const bodiceLayer = renderColoredPiece(
-            activeBodiceImg,
-            `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
-            state.bodiceColorHex,
-            state.bodiceFinish,
-            shadingInfo,
-            {
-              images: [mannequinOutline, legholesImg, activeBodiceImg],
-              visibleSeams: [legholesImg, activeBodiceImg],
-              seedPoints: [stomachSeed]
-            },
-            mannequinMask
+      activeBodiceImg,
+      `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
+      state.bodiceColorHex,
+      state.bodiceFinish,
+      shadingInfo,
+      {
+        images: [mannequinOutline, legholesImg, activeBodiceImg],
+        visibleSeams: [legholesImg, activeBodiceImg],
+        seedPoints: [stomachSeed]
+      },
+      mannequinMask,
+      mystiqueMapImg,
+      state.bodiceFoilHex
     );
     ctx.drawImage(bodiceLayer, 0, 0);
   }
 
-  // Layer 5: Opaque Nylon Collar (Accessories Tab)
+  // Layer 5: Opaque Nylon / Mystique Collar (Accessories Tab)
   if (collarImg && collarObj.id !== "none") {
     const collarSeed = seeds.collar || [];
 
     const collarLayer = renderColoredPiece(
-            collarImg,
-            `collar_${viewKey}_${collarObj.id}`,
-            state.collarColorHex || state.bodiceColorHex,
-            state.collarFinish || state.bodiceFinish,
-            shadingInfo,
-            {
-              images: [mannequinOutline, collarImg],
-              visibleSeams: [collarImg],
-              seedPoints: [collarSeed]
-            },
-            mannequinMask
+      collarImg,
+      `collar_${viewKey}_${collarObj.id}`,
+      state.collarColorHex || state.bodiceColorHex,
+      state.collarFinish || state.bodiceFinish,
+      shadingInfo,
+      {
+        images: [mannequinOutline, collarImg],
+        visibleSeams: [collarImg],
+        seedPoints: [collarSeed]
+      },
+      mannequinMask,
+      mystiqueMapImg
     );
     ctx.drawImage(collarLayer, 0, 0);
   }
@@ -3756,162 +3938,79 @@ async function renderDress() {
       activeSkirtImg = shifted;
     }
 
-    // Layer 3: Mesh Gloves (Accessories Tab: Length + Hand Style)
-    if (gloveLenImg && gloveLenObj.id !== "none") {
-      const gloveSeeds = [
-        seeds.leftWrist || seeds.leftPalm || [],
-        seeds.rightWrist || seeds.rightPalm || [1015, 1250]
-      ];
-      const leftFingers = seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]];
-      const rightFingers = seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]];
-      gloveSeeds.push(...leftFingers, ...rightFingers);
+    const skirtSeed = seeds.skirt ||[];
+    const skirtLayer = renderSheerSkirtOverlay(
+      activeSkirtImg,
+      `skirt_${viewKey}_${skirtWaistObj ? skirtWaistObj.id : "default"}_${skirtObj.id}`,
+      state.skirtColorHex,
+      shadingInfo,
+      skirtWaistImg
+        ? {
+            images: [skirtWaistImg, activeSkirtImg],
+            visibleSeams: [skirtWaistImg, activeSkirtImg],
+            seedPoints: [skirtSeed]
+          }
+        : null
+    );
+    ctx.drawImage(skirtLayer, 0, 0);
+  }
 
-      const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
-      const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
+  // Layer 7: Placed Rhinestones / Crystals (Active View Only)
+  const activeStones = getActiveStones();
+  if (activeStones.length > 0) {
+    activeStones.forEach(stone => drawCrystal(ctx, stone));
+  }
 
-      const meshGloveLayer = renderMeshPiece(
-              gloveLenImg,
-              `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
-              state.gloveColorHex,
-              shadingInfo,
-              gloveHandObj.unclipped ? null : mannequinMask,
-              {
-                images: stackImages,
-                visibleSeams,
-                seedPoints: gloveSeeds
-              }
-      );
-      ctx.drawImage(meshGloveLayer, 0, 0);
-    }
+  const totalStoneCount = state.frontStones.length + state.backStones.length;
+  const parts = [
+    isBack ? "Back View" : "Front View",
+    bodiceObj && bodiceObj.id !== "none"
+      ? `${isBack && backBodiceObj ? backBodiceObj.label : bodiceObj.label} (${state.bodiceColorName})`
+      : "No Bodice",
+    meshObj && meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
+    sleeveLenObj ? `${sleeveLenObj.label} ${sleeveStyleObj.label} (${state.sleeveColorName})` : null,
+    skirtObj && skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
+    gloveLenObj && gloveLenObj.id !== "none" ? `${gloveLenObj.label} Gloves (${state.gloveColorName})` : null,
+    totalStoneCount > 0 ? `${totalStoneCount} Crystal${totalStoneCount === 1 ? "" : "s"}` : null
+  ].filter(Boolean);
 
-    // Layer 4: Opaque Nylon Bodice
-    if (bodiceImg && bodiceObj.id !== "none") {
-      const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal && typeof flipImageHorizontal === "function")
-              ? flipImageHorizontal(bodiceImg)
-              : bodiceImg;
-      const stomachSeed = seeds.stomach || [];
+  statusNote.textContent = parts.join(" • ");
 
-      const bodiceLayer = renderColoredPiece(
-              activeBodiceImg,
-              `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
-              state.bodiceColorHex,
-              state.bodiceFinish,
-              shadingInfo,
-              {
-                images: [mannequinOutline, legholesImg, activeBodiceImg],
-                visibleSeams: [legholesImg, activeBodiceImg],
-                seedPoints: [stomachSeed]
-              },
-              mannequinMask
-      );
-      ctx.drawImage(bodiceLayer, 0, 0);
-    }
+  // Update Section Header Badges
+  const skinBadge = document.getElementById("skinBadge");
+  if (skinBadge) skinBadge.textContent = state.skinHex.toUpperCase();
 
-    // Layer 5: Opaque Nylon Collar (Accessories Tab)
-    if (collarImg && collarObj.id !== "none") {
-      const collarSeed = seeds.collar || [];
+  const stoneBadge = document.getElementById("stoneBadge");
+  if (stoneBadge) {
+    stoneBadge.textContent = `${totalStoneCount} stone${totalStoneCount === 1 ? "" : "s"}`;
+    stoneBadge.classList.toggle("is-none", totalStoneCount === 0);
+  }
 
-      const collarLayer = renderColoredPiece(
-              collarImg,
-              `collar_${viewKey}_${collarObj.id}`,
-              state.collarColorHex || state.bodiceColorHex,
-              state.collarFinish || state.bodiceFinish,
-              shadingInfo,
-              {
-                images: [mannequinOutline, collarImg],
-                visibleSeams: [collarImg],
-                seedPoints: [collarSeed]
-              },
-              mannequinMask
-      );
-      ctx.drawImage(collarLayer, 0, 0);
-    }
+  // Update Preview Color Chips
+  const meshChip = document.getElementById("meshColorChip");
+  if (meshChip) meshChip.style.background = state.meshColorHex;
 
-    // Layer 6: Sheer Mesh Skirt Overlay
-    if (skirtImg && skirtObj.id !== "none") {
-      let activeSkirtImg = skirtImg;
-      if (skirtDy > 0) {
-        const shifted = document.createElement("canvas");
-        shifted.width = w;
-        shifted.height = targetH;
-        shifted.getContext("2d").drawImage(skirtImg, 0, skirtDy);
-        activeSkirtImg = shifted;
-      }
+  const sleeveChip = document.getElementById("sleeveColorChip");
+  if (sleeveChip) sleeveChip.style.background = state.sleeveColorHex;
 
-      const skirtSeed = seeds.skirt || [];
-      const skirtLayer = renderSheerSkirtOverlay(
-              activeSkirtImg,
-              `skirt_${viewKey}_${skirtWaistObj ? skirtWaistObj.id : "default"}_${skirtObj.id}`,
-              state.skirtColorHex,
-              shadingInfo,
-              skirtWaistImg
-                      ? {
-                        images: [skirtWaistImg, activeSkirtImg],
-                        visibleSeams: [skirtWaistImg, activeSkirtImg],
-                        seedPoints: [skirtSeed]
-                      }
-                      : null
-      );
-      ctx.drawImage(skirtLayer, 0, 0);
-    }
+  const bodiceChip = document.getElementById("bodiceColorChip");
+  if (bodiceChip) {
+    bodiceChip.style.background = state.bodiceFinish === "foil"
+      ? `linear-gradient(135deg, ${state.bodiceColorHex} 0%, #ffffff 48%, ${state.bodiceColorHex} 100%)`
+      : state.bodiceColorHex;
+  }
 
-    // Layer 7: Placed Rhinestones / Crystals (Active View Only)
-    const activeStones = getActiveStones();
-    if (activeStones.length > 0) {
-      activeStones.forEach(stone => drawCrystal(ctx, stone));
-    }
+  const skirtChip = document.getElementById("skirtColorChip");
+  if (skirtChip) skirtChip.style.background = state.skirtColorHex;
 
-    const totalStoneCount = state.frontStones.length + state.backStones.length;
-    const parts = [
-      isBack ? "Back View" : "Front View",
-      bodiceObj && bodiceObj.id !== "none"
-              ? `${isBack && backBodiceObj ? backBodiceObj.label : bodiceObj.label} (${state.bodiceColorName})`
-              : "No Bodice",
-      meshObj && meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
-          sleeveLenObj ? `${sleeveLenObj.label} ${sleeveStyleObj.label} (${state.sleeveColorName})` : null,
+  const gloveChip = document.getElementById("gloveColorChip");
+  if (gloveChip) gloveChip.style.background = state.gloveColorHex;
 
-      skirtObj && skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
-      gloveLenObj && gloveLenObj.id !== "none" ? `${gloveLenObj.label} Gloves (${state.gloveColorName})` : null,
-      totalStoneCount > 0 ? `${totalStoneCount} Crystal${totalStoneCount === 1 ? "" : "s"}` : null
-    ].filter(Boolean);
-
-    statusNote.textContent = parts.join(" • ");
-
-    // Update Section Header Badges
-    const skinBadge = document.getElementById("skinBadge");
-    if (skinBadge) skinBadge.textContent = state.skinHex.toUpperCase();
-
-    const stoneBadge = document.getElementById("stoneBadge");
-    if (stoneBadge) {
-      stoneBadge.textContent = `${totalStoneCount} stone${totalStoneCount === 1 ? "" : "s"}`;
-      stoneBadge.classList.toggle("is-none", totalStoneCount === 0);
-    }
-
-    // Update Preview Color Chips
-    const meshChip = document.getElementById("meshColorChip");
-    if (meshChip) meshChip.style.background = state.meshColorHex;
-
-    const sleeveChip = document.getElementById("sleeveColorChip");
-    if (sleeveChip) sleeveChip.style.background = state.sleeveColorHex;
-
-    const bodiceChip = document.getElementById("bodiceColorChip");
-    if (bodiceChip) {
-      bodiceChip.style.background = state.bodiceFinish === "foil"
-              ? `linear-gradient(135deg, ${state.bodiceColorHex} 0%, #ffffff 48%, ${state.bodiceColorHex} 100%)`
-              : state.bodiceColorHex;
-    }
-
-    const skirtChip = document.getElementById("skirtColorChip");
-    if (skirtChip) skirtChip.style.background = state.skirtColorHex;
-
-    const gloveChip = document.getElementById("gloveColorChip");
-    if (gloveChip) gloveChip.style.background = state.gloveColorHex;
-
-    if (typeof updateMaterialsSummary === "function") {
-      updateMaterialsSummary();
-    }
+  if (typeof updateMaterialsSummary === "function") {
+    updateMaterialsSummary();
   }
 }
+
 
 
 
@@ -3934,6 +4033,7 @@ if (resetAllBtn) {
     state.bodiceFinish = "matte";
     state.bodiceColorName = "Real Royal";
     state.bodiceColorHex = "#1e50ff";
+
 
     state.collarId = "none";
 
@@ -4243,7 +4343,6 @@ function updateLabel() {
         { id: "sparkles", label: "Sparkles" }
       ];
 
-
       function updateLabel() {
         nameEl.textContent = `${state.bodiceColorName}`;
         hexEl.textContent = state.bodiceColorHex;
@@ -4261,22 +4360,21 @@ function updateLabel() {
           const btn = document.createElement("button");
           btn.type = "button";
 
-                    if (c.finish === "sparkles") {
-            btn.style.background = `radial-gradient(circle at 30% 30%, ${c.sparkleColor || "#fff"} 1.5px, transparent 2px), radial-gradient(circle at 70% 65%, ${c.sparkleColor || "#fff"} 1.5px, transparent 2px), ${c.hex}`;
-          } else if (c.finish === "foil") {
-            btn.style.background = `linear-gradient(135deg, ${c.hex} 0%, #ffffff 48%, ${c.hex} 100%)`;
-          } else {
-            btn.style.background = c.hex;
-          }
-
-
           const isSelected =
             c.name === state.bodiceColorName &&
             c.collection === state.bodiceCollectionName;
           btn.className = "swatch" + (isSelected ? " active" : "");
-          btn.style.background = c.finish === "foil"
-            ? `linear-gradient(135deg, ${c.hex} 0%, #ffffff 48%, ${c.hex} 100%)`
-            : c.hex;
+
+          if (c.finish === "sparkles") {
+            btn.style.background = `radial-gradient(circle at 30% 30%, ${c.sparkleColor || "#fff"} 1.5px, transparent 2px), radial-gradient(circle at 70% 65%, ${c.sparkleColor || "#fff"} 1.5px, transparent 2px), ${c.hex}`;
+          } else if (c.finish === "foil") {
+            btn.style.background = c.foilHex
+              ? `linear-gradient(135deg, ${c.hex} 0%, ${c.foilHex} 48%, ${c.hex} 100%)`
+              : `linear-gradient(135deg, ${c.hex} 0%, #ffffff 48%, ${c.hex} 100%)`;
+          } else {
+            btn.style.background = c.hex;
+          }
+
           btn.title = `${c.name} · ${c.collection} (${c.hex})`;
 
           btn.addEventListener("click", () => {
@@ -4284,6 +4382,7 @@ function updateLabel() {
             state.bodiceCollectionName = c.collection;
             state.bodiceFinish = c.finish;
             state.bodiceColorHex = c.hex;
+            state.bodiceFoilHex = c.foilHex || null;
             updateLabel();
             gridEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
             btn.classList.add("active");
@@ -4309,8 +4408,6 @@ function updateLabel() {
 
       renderSwatches();
     }
-
-
 
 
 

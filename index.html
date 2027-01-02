@@ -1658,34 +1658,57 @@ cursor: pointer;
     </div>
 
 
+    <!-- TAB 2: ACCESSORIES -->
     <div class="tab-panel" id="tabAccessories">
-      <!-- Gloves -->
+
+      <!-- Gloves (Length + Hand Style pills) -->
       <div class="control-group">
         <div class="section-header">
           <h2>Gloves</h2>
-          <div class="header-controls">
-            <button type="button" class="match-dress-btn" data-match-target="glove">Match Dress</button>
-          <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="gloveColorDrawer" title="Change gloves mesh">
-            <span class="color-chip-preview" id="gloveColorChip" style="background: #1e50ff;"></span>
-            <span class="pill-color-text" id="gloveColorName">Real Royal</span>
-            <span class="pill-caret color-bar-action">▾</span>
-          </button>
+                    <div class="header-controls">
+            <button type="button" class="match-dress-btn" data-match-target="glove" title="Match closest Power Mesh to bodice color">Match Dress</button>
+            <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="gloveColorDrawer" title="Change gloves mesh">
+              <span class="color-chip-preview" id="gloveColorChip" style="background: #1e50ff;"></span>
+              <span class="pill-color-text" id="gloveColorName">Real Royal</span>
+              <span class="pill-caret color-bar-action">▾</span>
+            </button>
           </div>
+
         </div>
-               <div class="color-drawer" id="gloveColorDrawer">
+        <div class="color-drawer" id="gloveColorDrawer">
           <div class="filter-pills" id="gloveFilterPills"></div>
           <div class="swatch-grid" id="gloveSwatchGrid"></div>
         </div>
 
-<div class="sub-label">Sleeve Length</div>
-<div class="icon-strip" id="gloveLengthStrip"></div>
-
-<div class="sub-label">Hand / Cuff Style</div>
-<div class="icon-strip" id="gloveHandStrip"></div>
+        <div class="icon-strip" id="gloveLengthStrip"></div>
+        <div class="back-style-row" id="gloveHandRow" style="display: none;"></div>
 
         <span class="hex-hidden" id="gloveColorHex">#1e50ff</span>
       </div>
+
+      <!-- Collar -->
+      <div class="control-group">
+        <div class="section-header">
+          <h2>Collar</h2>
+          <div class="header-controls">
+            <button type="button" class="inline-color-pill color-bar-toggle" data-drawer="collarColorDrawer" title="Change collar fabric">
+              <span class="color-chip-preview" id="collarColorChip" style="background: #1e50ff;"></span>
+              <span class="pill-color-text" id="collarColorName">Match Bodice</span>
+              <span class="pill-caret color-bar-action">▾</span>
+            </button>
+          </div>
+        </div>
+        <div class="color-drawer" id="collarColorDrawer">
+          <div class="filter-pills" id="collarFilterPills"></div>
+          <div class="swatch-grid" id="collarSwatchGrid"></div>
+        </div>
+
+        <div class="icon-strip" id="collarIconStrip"></div>
+        <span class="hex-hidden" id="collarColorHex">#1e50ff</span>
+      </div>
+
     </div>
+
 
     <!-- TAB 3: STONING -->
     <div class="tab-panel" id="tabStoning">
@@ -1815,6 +1838,30 @@ const BACK_STYLES = {
       noneIconSrc: "icons/none.png",
 
 
+  gloveLengths: [
+    { id: "none", label: "None", src: null, backSrc: null, isNone: true },
+    {
+      id: "short",
+      label: "Short",
+      src: "seams/sleeve_threequarter.png",
+      backSrc: "seams/seam_sleeve_threequarter_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "medium",
+      label: "Medium",
+      src: "seams/sleeve_half.png",
+      backSrc: "seams/seam_sleeve_half_back.png",
+      thumbClass: "zoom-mesh"
+    },
+    {
+      id: "long",
+      label: "Long",
+      src: "seams/sleeve_short.png",
+      backSrc: "seams/seam_sleeve_short_back.png",
+      thumbClass: "zoom-mesh"
+    }
+  ],
 
 
 
@@ -2013,25 +2060,17 @@ bodices: [
         { id: "bell", label: "Bell Sleeve", src: "gloves/gloves_bell.png", backSrc: "gloves/gloves_bell_back.png", thumbClass: "zoom-gloves" }
       ],
 
-        gloveHands: [
-    { id: "none", label: "Standard / None", src: null, backSrc: null, unclipped: false },
-    {
-      id: "fingerloop",
-      label: "Finger Loop",
-      src: "gloves/hand_fingerloop.png",
-      backSrc: "gloves/hand_fingerloop_back.png",
-      unclipped: false,
-      thumbClass: "zoom-gloves"
-    },
-    {
-      id: "bell",
-      label: "Bell Sleeve",
-      src: "gloves/hand_bell.png",
-      backSrc: "gloves/hand_bell_back.png",
-      unclipped: true, // Bell flares outside the mannequin arm silhouette!
-      thumbClass: "zoom-gloves"
-    }
-  ],
+
+      gloveHands: [
+  { id: "full", label: "Full Hand", src: null, backSrc: null, coverFingers: true },
+  {
+    id: "fingerloop",
+    label: "Finger Loop",
+    src: "gloves/hand_fingerloop.png",
+    backSrc: "gloves/hand_fingerloop_back.png",
+    coverFingers: false
+  }
+],
 
 
 collars: [
@@ -2545,8 +2584,8 @@ const MANNEQUIN_SEEDS = {
     leftArm:[250, 377],  // Left upper sleeve
     rightArm: [930, 325],  // Mirrored right upper sleeve (1200 - 239)
     skirt: [602,1401],
-    leftWrist:[],
-    rightWrist:[],
+    leftWrist:[175,1297],
+    rightWrist:[1034,1299],
     stomach:[595,1240],
     leftFingers: [[197, 1500], [261, 1537],[215,1506]],   // Replace with your 3 left-hand curled finger [x, y] points
     rightFingers: [[1015, 1483], [951, 1527],[996,1496]],
@@ -2557,8 +2596,8 @@ const MANNEQUIN_SEEDS = {
     leftArm:[250, 377],  // Left upper sleeve
     rightArm: [900, 250],  // Mirrored right upper sleeve
     skirt: [602,1401],
-    leftWrist:[],
-    rightWrist:[],
+    leftWrist:[223,1079],
+    rightWrist:[980,1204],
     stomach:[590,941]
   }
 };
@@ -3119,6 +3158,46 @@ function renderColoredPiece(outlineImg, cacheKey, hexColor, finish, shadingInfo,
   return layer;
 }
 
+function renderGloveHandSelector() {
+  const handRow = document.getElementById("gloveHandRow");
+  if (!handRow) return;
+  handRow.innerHTML = "";
+
+  if (!state.gloveLengthId || state.gloveLengthId === "none") {
+    handRow.style.display = "none";
+    return;
+  }
+
+  const validHands = DESIGN_LAYERS.gloveHands || [];
+  if (!validHands.some(h => h.id === state.gloveHandId)) {
+    state.gloveHandId = validHands[0] ? validHands[0].id : "full";
+  }
+
+  handRow.style.display = "flex";
+
+  const label = document.createElement("span");
+  label.className = "back-style-label";
+  label.textContent = "Hand Style:";
+  handRow.appendChild(label);
+
+  const pillsWrap = document.createElement("div");
+  pillsWrap.className = "back-style-pills";
+
+  validHands.forEach(hObj => {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "back-cut-pill" + (hObj.id === state.gloveHandId ? " active" : "");
+    pill.textContent = hObj.label;
+    pill.addEventListener("click", () => {
+      state.gloveHandId = hObj.id;
+      renderGloveHandSelector();
+      renderDress();
+    });
+    pillsWrap.appendChild(pill);
+  });
+
+  handRow.appendChild(pillsWrap);
+}
 
     /**
      * Renders Mesh pieces (rn Silhouette + Gloves) at 85% opacity w dot texture
@@ -3524,7 +3603,7 @@ const [
 
 
 // Layer 3: Mesh Gloves (Length + Hand Style)
-const gloveLenObj = DESIGN_LAYERS.meshSleeves.find(s => s.id === state.gloveLengthId) || DESIGN_LAYERS.meshSleeves[0];
+const gloveLenObj = (DESIGN_LAYERS.gloveLengths || []).find(s => s.id === state.gloveLengthId) || { id: "none" };
 const gloveHandObj = DESIGN_LAYERS.gloveHands.find(h => h.id === state.gloveHandId) || DESIGN_LAYERS.gloveHands[0];
 
 const gloveLenSrc = gloveLenObj ? (isBack ? gloveLenObj.backSrc : gloveLenObj.src) : null;
@@ -3535,25 +3614,22 @@ const [gloveLenImg, gloveHandImg] = await Promise.all([
   loadImage(gloveHandSrc)
 ]);
 
-if (gloveLenImg || gloveHandImg) {
+if (gloveLenImg && gloveLenObj.id !== "none") {
   const viewKey = isBack ? "back" : "front";
   const seeds = MANNEQUIN_SEEDS[viewKey];
 
-  // For Option 2 (Cuff-to-Hand gloves): palm/wrist seeds fill from the cuff line down to the fingers/bell hem
-const gloveSeeds = [
-  seeds.leftPalm ||[187,1250],
-  seeds.rightPalm ||[1015, 1250],
-  ...(seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]]),
-  ...(seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]])
-].filter(Boolean);
-
-
+  const gloveSeeds = [
+    seeds.leftWrist || seeds.leftPalm || [],
+    seeds.rightWrist || seeds.rightPalm ||[],
+    ...(seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]]),
+    ...(seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]])
+  ].filter(Boolean);
 
   const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
   const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
 
   const meshGloveLayer = renderMeshPiece(
-    gloveLenImg || gloveHandImg,
+    gloveLenImg,
     `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
     state.gloveColorHex,
     shadingInfo,
@@ -3791,7 +3867,7 @@ function buildIconStrip(containerId, items, stateKey) {
 
       // Sync dependent strips whenever Bodice, Mesh, or Skirt changes
 if (
-  (stateKey === "bodiceId" || stateKey === "meshId" || stateKey === "skirtId") &&
+  (stateKey === "bodiceId" || stateKey === "meshId" || stateKey === "skirtId" || stateKey === "gloveLengthId") &&
   typeof window.syncAllUIState === "function"
 ) {
   window.syncAllUIState();
@@ -4169,7 +4245,13 @@ buildIconStrip("meshSleeveStrip", DESIGN_LAYERS.meshSleeves, "meshSleeveId");
       buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, "gloveLengthId");
 buildIconStrip("gloveHandStrip", DESIGN_LAYERS.gloveHands, "gloveHandId");
 
+buildIconStrip("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, "gloveLengthId");
+populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.gloveLengths, [
+  DESIGN_LAYERS.mannequinOutline
+]);
+
 syncMeshOptionsForBodice();
+
 
 populateCompositeThumbnails("gloveLengthStrip", DESIGN_LAYERS.meshSleeves, [
   DESIGN_LAYERS.mannequinOutline
@@ -5020,6 +5102,9 @@ function syncAllUIState() {
   document.getElementById("gloveColorName").textContent = `${state.gloveColorName} — ${state.gloveCollectionName}`;
   document.getElementById("gloveColorHex").textContent = state.gloveColorHex;
 
+
+  renderGloveHandSelector();
+
 if (typeof renderBackStyleSelector === "function") {
   renderBackStyleSelector();
 }
@@ -5100,13 +5185,14 @@ if (randomizeBtn && !randomizeBtn.dataset.bound) {
     state.collarId = (DESIGN_LAYERS.collars && Math.random() < 0.25) ? "highneck_collar" : "none";
 
     // 4. Gloves (35% chance)
-    if (Math.random() < 0.35) {
-      state.gloveLengthId = pickActive(DESIGN_LAYERS.meshSleeves).id;
-      state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
-    } else {
-      state.gloveLengthId = "none";
-      state.gloveHandId = "none";
-    }
+if (Math.random() < 0.35) {
+  state.gloveLengthId = pickActive(DESIGN_LAYERS.gloveLengths).id;
+  state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
+} else {
+  state.gloveLengthId = "none";
+  state.gloveHandId = "none";
+}
+
 
     // 5. Skirt Hem + Waistline
     state.skirtId = pick(DESIGN_LAYERS.skirtHems).id;

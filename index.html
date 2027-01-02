@@ -3061,20 +3061,17 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
     }
 
 
-    function applyContourShading(maskCanvas, shadingInfo, hexColor, options = {}) {
+        function applyContourShading(maskCanvas, shadingInfo, hexColor, options = {}) {
       const w = maskCanvas.width;
       const h = maskCanvas.height;
       const base = hexToRgb(hexColor);
       const brightness = (0.299 * base.r + 0.587 * base.g + 0.114 * base.b) / 255;
 
-      // Boost shadow depth on the two lightest skin presets (#f7dfd4, #ecc4a7)
-      const isTwoLightestPresets =
-        options.warmShift &&
-        (hexColor.toLowerCase() === "#f7dfd4" || hexColor.toLowerCase() === "#ecc4a7");
-      const autoLightBoost = options.warmShift && brightness > 0.72
-        ? (brightness - 0.72) * 0.65 + (isTwoLightestPresets ? 0.08 : 0)
+      // Gently soften shadow depth on fair skin so shading stays natural and warm
+      const lightSkinReduction = options.warmShift && brightness > 0.70
+        ? (brightness - 0.70) * 0.45
         : 0;
-      const shadowDepth = Math.min(0.65, (options.shadowDepth ?? 0.36) + autoLightBoost);
+      const shadowDepth = Math.max(0.18, (options.shadowDepth ?? 0.36) - lightSkinReduction);
       const highlightBoost = options.highlightBoost ?? 0.30;
       const warmShift = options.warmShift ?? false;
 
@@ -3095,9 +3092,9 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
 
       const shadowColor = warmShift
         ? {
-            r: Math.max(0, Math.round(base.r * (1 - shadowDepth * 0.95))),
-            g: Math.max(0, Math.round(base.g * (1 - shadowDepth * 1.18))),
-            b: Math.max(0, Math.round(base.b * (1 - shadowDepth * 1.35)))
+            r: Math.max(0, Math.round(base.r * (1 - shadowDepth * 0.68))),
+            g: Math.max(0, Math.round(base.g * (1 - shadowDepth * 0.94))),
+            b: Math.max(0, Math.round(base.b * (1 - shadowDepth * 1.08)))
           }
         : {
             r: Math.max(0, Math.round(base.r * (1 - shadowDepth * 1.15))),
@@ -3124,7 +3121,8 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
 
         if (lum < avgLum) {
           const t = Math.min(1, (avgLum - lum) / darkSpan);
-          const curve = Math.pow(t, warmShift && brightness > 0.72 ? 0.90 : 1.12);
+          // Gentler falloff curve (1.28) on light skin keeps soft airbrush edges smooth
+          const curve = Math.pow(t, warmShift && brightness > 0.70 ? 1.28 : 1.12);
           r = base.r + (shadowColor.r - base.r) * curve;
           g = base.g + (shadowColor.g - base.g) * curve;
           b = base.b + (shadowColor.b - base.b) * curve;
@@ -3145,6 +3143,7 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
       ctx.putImageData(resultImg, 0, 0);
       return out;
     }
+
 
     /**
      * Renders opaque nylon fabric pieces (Bodice, Collar) with soft luster or Mystique foil sheen
@@ -3427,7 +3426,7 @@ function renderSheerSkirtOverlay(skirtImg, cacheKey, hexColor, shadingInfo, seam
       const rows = [
         {
           label: `Bodice (${bodiceObj ? bodiceObj.label : "None"})`,
-          val: bodiceObj && bodiceObj.id !== "none" ? `${state.bodiceColorName} — ${state.bodiceCollectionName}` : "None"
+          val: bodiceObj && bodiceObj.id !== "none" ? `${state.bodiceColorName} · ${state.bodiceCollectionName}` : "None"
         },
         {
           label: "Back Cut",
@@ -3435,15 +3434,15 @@ function renderSheerSkirtOverlay(skirtImg, cacheKey, hexColor, shadingInfo, seam
         },
         {
           label: `Mesh (${meshObj ? meshObj.label : "None"})`,
-          val: meshObj && meshObj.id !== "none" ? `${state.meshColorName} — ${state.meshCollectionName}` : "None"
+          val: meshObj && meshObj.id !== "none" ? `${state.meshColorName} · ${state.meshCollectionName}` : "None"
         },
         {
           label: `Skirt (${skirtObj ? skirtObj.label : "None"})`,
-          val: skirtObj && skirtObj.id !== "none" ? `${state.skirtColorName} — ${state.skirtCollectionName}` : "None"
+          val: skirtObj && skirtObj.id !== "none" ? `${state.skirtColorName} · ${state.skirtCollectionName}` : "None"
         },
         {
           label: `Gloves (${gloveObj ? gloveObj.label : "None"})`,
-          val: gloveObj && gloveObj.id !== "none" ? `${state.gloveColorName} — ${state.gloveCollectionName}` : "None"
+          val: gloveObj && gloveObj.id !== "none" ? `${state.gloveColorName} · ${state.gloveCollectionName}` : "None"
         }
       ];
 
@@ -3601,11 +3600,17 @@ async function renderDress() {
   }
 
   // Layer 1: Shaded skin fill + plastic highlight + mannequin outline
+  const skinRgb = hexToRgb(state.skinHex);
+  const skinLuma = (0.299 * skinRgb.r + 0.587 * skinRgb.g + 0.114 * skinRgb.b) / 255;
+  // Soften shadows on very fair skin (luma > 0.72 -> ~0.18), keep full depth on medium/deep skin (~0.36)
+  const adaptiveSkinShadow = Math.max(0.18, 0.38 - Math.max(0, skinLuma - 0.55) * 0.52);
+
   const skinFill = applyContourShading(mannequinMask, shadingInfo, state.skinHex, {
-    shadowDepth: 0.38,
+    shadowDepth: adaptiveSkinShadow,
     highlightBoost: 0.34,
     warmShift: true
   });
+
   ctx.drawImage(skinFill, 0, 0);
 
   ctx.save();
@@ -4159,7 +4164,7 @@ function buildIconStrip(containerId, items, stateKey) {
 
 function updateLabel() {
   nameEl.textContent = state[colorNameStateKey]; // or state.bodiceColorName
-  nameEl.parentElement.title = `${state[colorNameStateKey]} — ${state[colorCollectionStateKey]}`;
+  nameEl.parentElement.title = `${state[colorNameStateKey]} · ${state[colorCollectionStateKey]}`;
   hexEl.textContent = state[colorHexStateKey];
 }
 
@@ -4180,7 +4185,7 @@ function updateLabel() {
             c.collection === state[colorCollectionStateKey];
           btn.className = "swatch" + (isSelected ? " active" : "");
           btn.style.backgroundColor = c.hex;
-          btn.title = `${c.name} — ${c.collection} (${c.hex})`;
+          btn.title = `${c.name} · ${c.collection} (${c.hex})`;
 
           btn.addEventListener("click", () => {
             state[colorNameStateKey] = c.name;
@@ -4240,7 +4245,7 @@ function updateLabel() {
 
 
       function updateLabel() {
-        nameEl.textContent = `${state.bodiceColorName} — ${state.bodiceCollectionName}`;
+        nameEl.textContent = `${state.bodiceColorName}`;
         hexEl.textContent = state.bodiceColorHex;
       }
 
@@ -4272,7 +4277,7 @@ function updateLabel() {
           btn.style.background = c.finish === "foil"
             ? `linear-gradient(135deg, ${c.hex} 0%, #ffffff 48%, ${c.hex} 100%)`
             : c.hex;
-          btn.title = `${c.name} — ${c.collection} (${c.hex})`;
+          btn.title = `${c.name} · ${c.collection} (${c.hex})`;
 
           btn.addEventListener("click", () => {
             state.bodiceColorName = c.name;
@@ -4747,7 +4752,7 @@ function renderSleeveLengthSelector() {
 
           const gemBtn = document.createElement("div");
           gemBtn.className = "tray-gem-btn" + (item.id === state.activeTrayId ? " active" : "");
-          gemBtn.title = `${item.name} (${item.sizeLabel}) — ${placedCount} placed`;
+          gemBtn.title = `${item.name} (${item.sizeLabel}) · ${placedCount} placed`;
 
           if (item.src) {
             const img = document.createElement("img");
@@ -5146,13 +5151,13 @@ renderCrystalSwatches();
             state.meshColorName = match.name;
             state.meshCollectionName = match.collection;
             state.meshColorHex = match.hex;
-            document.getElementById("meshColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("meshColorName").textContent = `${match.name} · ${match.collection}`;
             document.getElementById("meshColorHex").textContent = match.hex;
           } else if (target === "skirt") {
             state.skirtColorName = match.name;
             state.skirtCollectionName = match.collection;
 state.skirtColorHex = match.hex;
-document.getElementById("skirtColorName").textContent = `${match.name} — ${match.collection}`;
+document.getElementById("skirtColorName").textContent = `${match.name} · ${match.collection}`;
 
 document.getElementById("skirtColorHex").textContent = match.hex;
 }
@@ -5167,7 +5172,7 @@ document.getElementById("gloveColorHex").textContent = match.hex;
             state.sleeveColorName = match.name;
             state.sleeveCollectionName = match.collection;
             state.sleeveColorHex = match.hex;
-            document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("sleeveColorName").textContent = `${match.name} · ${match.collection}`;
             document.getElementById("sleeveColorHex").textContent = match.hex;
           }
 
@@ -5202,19 +5207,19 @@ renderDress();
             state.skirtColorName = match.name;
             state.skirtCollectionName = match.collection;
             state.skirtColorHex = match.hex;
-            document.getElementById("skirtColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("skirtColorName").textContent = `${match.name} · ${match.collection}`;
             document.getElementById("skirtColorHex").textContent = match.hex;
           } else if (target === "glove") {
             state.gloveColorName = match.name;
             state.gloveCollectionName = match.collection;
             state.gloveColorHex = match.hex;
-            document.getElementById("gloveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("gloveColorName").textContent = `${match.name} · ${match.collection}`;
             document.getElementById("gloveColorHex").textContent = match.hex;
           } else if (target === "sleeve") {
             state.sleeveColorName = match.name;
             state.sleeveCollectionName = match.collection;
             state.sleeveColorHex = match.hex;
-            document.getElementById("sleeveColorName").textContent = `${match.name} — ${match.collection}`;
+            document.getElementById("sleeveColorName").textContent = `${match.name} · ${match.collection}`;
             document.getElementById("sleeveColorHex").textContent = match.hex;
           }
 
@@ -5305,15 +5310,15 @@ renderSleeveLengthSelector();
     });
   });
 
-  document.getElementById("meshColorName").textContent = `${state.meshColorName} — ${state.meshCollectionName}`;
+  document.getElementById("meshColorName").textContent = `${state.meshColorName} · ${state.meshCollectionName}`;
   document.getElementById("meshColorHex").textContent = state.meshColorHex;
-  document.getElementById("sleeveColorName").textContent = `${state.sleeveColorName} — ${state.sleeveCollectionName}`;
+  document.getElementById("sleeveColorName").textContent = `${state.sleeveColorName} · ${state.sleeveCollectionName}`;
   document.getElementById("sleeveColorHex").textContent = state.sleeveColorHex;
-  document.getElementById("bodiceColorName").textContent = `${state.bodiceColorName} — ${state.bodiceCollectionName}`;
+  document.getElementById("bodiceColorName").textContent = `${state.bodiceColorName} · ${state.bodiceCollectionName}`;
   document.getElementById("bodiceColorHex").textContent = state.bodiceColorHex;
-  document.getElementById("skirtColorName").textContent = `${state.skirtColorName} — ${state.skirtCollectionName}`;
+  document.getElementById("skirtColorName").textContent = `${state.skirtColorName} · ${state.skirtCollectionName}`;
   document.getElementById("skirtColorHex").textContent = state.skirtColorHex;
-  document.getElementById("gloveColorName").textContent = `${state.gloveColorName} — ${state.gloveCollectionName}`;
+  document.getElementById("gloveColorName").textContent = `${state.gloveColorName} · ${state.gloveCollectionName}`;
   document.getElementById("gloveColorHex").textContent = state.gloveColorHex;
 
 

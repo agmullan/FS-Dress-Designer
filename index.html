@@ -1943,8 +1943,6 @@ meshNecklines: [
 
 
 
-
-// Inside DESIGN_LAYERS.bodices:
 bodices: [
   {
     id: "none",
@@ -2033,8 +2031,6 @@ bodices: [
 ],
 
 
-
-// Inside DESIGN_LAYERS:
   skirtWaists: [
     { id: "straight", label: "Straight", src: "skirts/waist_straight.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" },
     { id: "v", label: "V-Waist", src: "skirts/waist_v.png", backSrc: "skirts/waist_back.png", thumbClass: "zoom-skirt" },
@@ -2045,11 +2041,44 @@ bodices: [
 
   skirtHems: [
     { id: "none", label: "None", src: null, isNone: true },
-    { id: "straight", label: "Straight", src: "skirts/hem_straight.png", backSrc: "skirts/hem_back.png", backPanelSrc: "skirts/hem_straight_backpanel.png", thumbClass: "zoom-skirt" },
-    { id: "round", label: "Round", src: "skirts/hem_round.png", backSrc: "skirts/hem_back.png", backPanelSrc: "skirts/hem_round_backpanel.png", thumbClass: "zoom-skirt" },
-    { id: "v", label: "V Hem", src: "skirts/hem_v.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" },
-    { id: "asymmetric", label: "Asymmetric", src: "skirts/hem_asymmetric.png", backSrc: "skirts/hem_back.png", thumbClass: "zoom-skirt" }
+    {
+      id: "straight",
+      label: "Straight",
+      src: "skirts/hem_straight.png",
+      backSrc: "skirts/hem_back.png",
+      backPanelSrc: "skirts/hem_straight_backpanel.png",
+      offsetY: 0,
+      thumbClass: "zoom-skirt"
+    },
+    {
+      id: "round",
+      label: "Round",
+      src: "skirts/hem_round.png",
+      backSrc: "skirts/hem_back.png",
+      backPanelSrc: null,
+      offsetY: 0,
+      thumbClass: "zoom-skirt"
+    },
+    {
+      id: "v",
+      label: "V Hem",
+      src: "skirts/hem_v.png",
+      backSrc: "skirts/hem_back.png",
+      backPanelSrc: null,
+      offsetY: 0,
+      thumbClass: "zoom-skirt"
+    },
+    {
+      id: "asymmetric",
+      label: "Asymmetric",
+      src: "skirts/hem_asymmetric.png",
+      backSrc: "skirts/hem_asymmetric_back.png",
+      backPanelSrc: "skirts/hem_asymmetric_backpanel.png",
+      offsetY: 250, // Exact number of pixels shifted UP in Procreate!
+      thumbClass: "zoom-skirt"
+    }
   ],
+
 
 
       gloves: [
@@ -2078,7 +2107,7 @@ collars: [
   {
     id: "highneck_collar",
     label: "High Neck Collar",
-    src: "seams/seam_collar.png",
+    src: "seams/collar.png",
     backSrc: "seams/collar_back.png",
     thumbClass: "zoom-mesh"
   }
@@ -2874,7 +2903,8 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
   off.height = h;
   const ctx = off.getContext("2d", { willReadFrequently: true });
 
-  // Composite all outline/seam layers onto the buffer
+
+    // Composite all outline/seam layers onto the buffer
   for (const layer of layers) {
     ctx.drawImage(layer, 0, 0);
   }
@@ -2894,7 +2924,7 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
 
   let visitedCount = 0;
 
-   if (isModular) {
+  if (isModular) {
     for (const pt of seedPoints) {
       if (!Array.isArray(pt) || pt.length < 2) continue;
       const [sx, sy] = pt;
@@ -2909,9 +2939,7 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
         }
       }
     }
-  }
-
-  else {
+  } else {
     visited[0] = 1;
     visitedCount++;
     stack.push(0);
@@ -2922,12 +2950,10 @@ function getInteriorMask(imgs, cacheKey, seedPoints = null) {
     const x = idx % w;
     const y = (idx / w) | 0;
 
-// Inside getInteriorMask():
-if (isModular && visitedCount > 1200000) {
-  console.warn(`LEAK DETECTED in ${cacheKey} around pixel (${x}, ${y})`);
-  break;
-}
-
+    if (isModular && visitedCount > 1200000) {
+      console.warn(`LEAK DETECTED in ${cacheKey} around pixel (${x}, ${y})`);
+      break;
+    }
 
     if (x > 0) {
       const n = idx - 1;
@@ -2985,12 +3011,11 @@ if (isModular && visitedCount > 1200000) {
     maskData.data.set(dilated);
   }
 
-  console.log(cacheKey, "seedPoints:", seedPoints, "visitedCount:", visitedCount);
-
   ctx.putImageData(maskData, 0, 0);
   maskCache.set(cacheKey, off);
   return off;
 }
+
 
 
     function hexToRgb(hex) {
@@ -3362,7 +3387,7 @@ function renderSheerSkirtOverlay(skirtImg, cacheKey, hexColor, shadingInfo, seam
   lCtx.restore();
 
   lCtx.save();
-  lCtx.globalAlpha = 0.55; // Softens the black seam lines over sheer chiffon
+  lCtx.globalAlpha = 0.55;
   lCtx.globalCompositeOperation = "source-over";
   if (seamStack && Array.isArray(seamStack.visibleSeams)) {
     for (const sImg of seamStack.visibleSeams) {
@@ -3375,6 +3400,9 @@ function renderSheerSkirtOverlay(skirtImg, cacheKey, hexColor, shadingInfo, seam
 
   return layer;
 }
+
+
+
 
     function drawCrystal(ctx, stone) {
       const { x, y, r, hex, ab, src } = stone;
@@ -3473,20 +3501,26 @@ async function renderDress() {
   const ctx = canvas.getContext("2d");
   const statusNote = document.getElementById("statusNote");
 
+  // Enforce rules: No mesh -> No sleeves; Glove gap rule; Skirt hem -> valid Skirt waist
+  if (!state.meshId || state.meshId === "none") {
+    state.meshSleeveId = "none";
+  }
   const sleeveReach = SLEEVE_REACH_LEVEL[state.meshSleeveId] ?? 0;
   if (state.gloveLengthId !== "none" && (GLOVE_START_LEVEL[state.gloveLengthId] ?? 99) <= sleeveReach) {
     state.gloveLengthId = "none";
   }
+  if (state.skirtId && state.skirtId !== "none" && (!state.skirtWaistId || state.skirtWaistId === "none")) {
+    state.skirtWaistId = DESIGN_LAYERS.skirtWaists[0].id;
+  }
 
-
-
-  const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId) || { id: "none" };
-  const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || { id: "none" };
-  const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId) || { id: "none" };
-  const gloveObj = DESIGN_LAYERS.gloves.find(g => g.id === state.gloveId) || { id: "none" };
+  const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId) || {id: "none"};
   const sleeveObj = DESIGN_LAYERS.meshSleeves.find(s => s.id === state.meshSleeveId) || DESIGN_LAYERS.meshSleeves[0];
-
-const skirtWaistObj = DESIGN_LAYERS.skirtWaists.find(w => w.id === state.skirtWaistId) || DESIGN_LAYERS.skirtWaists[0];
+  const bodiceObj = DESIGN_LAYERS.bodices.find(b => b.id === state.bodiceId) || {id: "none"};
+  const skirtObj = DESIGN_LAYERS.skirtHems.find(s => s.id === state.skirtId) || {id: "none"};
+  const skirtWaistObj = DESIGN_LAYERS.skirtWaists.find(w => w.id === state.skirtWaistId) || DESIGN_LAYERS.skirtWaists[0];
+  const collarObj = (DESIGN_LAYERS.collars || []).find(c => c.id === state.collarId) || {id: "none"};
+  const gloveLenObj = (DESIGN_LAYERS.gloveLengths || []).find(s => s.id === state.gloveLengthId) || {id: "none"};
+  const gloveHandObj = (DESIGN_LAYERS.gloveHands || []).find(h => h.id === state.gloveHandId) || {id: "none"};
 
   const isBack = state.view === "back";
   const backBodiceObj = BACK_STYLES[state.backBodiceId] || null;
@@ -3494,47 +3528,47 @@ const skirtWaistObj = DESIGN_LAYERS.skirtWaists.find(w => w.id === state.skirtWa
   const outlineSrc = isBack ? DESIGN_LAYERS.mannequinBackOutline : DESIGN_LAYERS.mannequinOutline;
   const shadingSrc = isBack ? DESIGN_LAYERS.mannequinBackShading : DESIGN_LAYERS.mannequinShading;
   const legholesSrc = isBack ? DESIGN_LAYERS.seams.legholesBack : DESIGN_LAYERS.seams.legholesFront;
-  const meshSrc = meshObj ? (isBack ? meshObj.backSrc : meshObj.src) : null;
-  const gloveSrc = gloveObj ? (isBack ? gloveObj.backSrc : gloveObj.src) : null;
+  const meshSrc = meshObj && meshObj.id !== "none" ? (isBack ? meshObj.backSrc : meshObj.src) : null;
+  const sleeveSrc = sleeveObj && sleeveObj.id !== "none" ? (isBack ? sleeveObj.backSrc : sleeveObj.src) : null;
   const bodiceSrc = bodiceObj && bodiceObj.id !== "none"
-    ? (isBack ? (backBodiceObj ? backBodiceObj.src : null) : bodiceObj.src)
-    : null;
-  const collarSrc = meshObj ? (isBack ? meshObj.backCollarSrc : meshObj.collarSrc) : null;
-  const skirtSrc = skirtObj ? (isBack ? skirtObj.backSrc : skirtObj.src) : null;
-const sleeveSrc = sleeveObj ? (isBack ? sleeveObj.backSrc : sleeveObj.src) : null;
-const skirtWaistSrc = skirtWaistObj ? (isBack ? skirtWaistObj.backSrc : skirtWaistObj.src) : null;
+          ? (isBack ? (backBodiceObj ? backBodiceObj.src : null) : bodiceObj.src)
+          : null;
+  const collarSrc = collarObj && collarObj.id !== "none" ? (isBack ? collarObj.backSrc : collarObj.src) : null;
+  const skirtSrc = skirtObj && skirtObj.id !== "none" ? (isBack ? skirtObj.backSrc : skirtObj.src) : null;
+  const skirtWaistSrc = skirtWaistObj ? (isBack ? skirtWaistObj.backSrc : skirtWaistObj.src) : null;
+  const skirtBackPanelSrc = skirtObj && skirtObj.id !== "none"
+          ? (isBack ? skirtObj.backPanelBackSrc : skirtObj.backPanelSrc)
+          : null;
+  const gloveLenSrc = gloveLenObj && gloveLenObj.id !== "none" ? (isBack ? gloveLenObj.backSrc : gloveLenObj.src) : null;
+  const gloveHandSrc = gloveHandObj && gloveHandObj.id !== "none" ? (isBack ? gloveHandObj.backSrc : gloveHandObj.src) : null;
 
-
-const skirtBackPanelSrc = skirtObj && skirtObj.id !== "none"
-  ? (isBack ? skirtObj.backPanelBackSrc : skirtObj.backPanelSrc)
-  : null;
-
-const [
-  mannequinOutline,
-  mannequinShading,
-  legholesImg,
-  meshImg,
-  sleeveImg,
-  gloveImg,
-  bodiceImg,
-  collarImg,
-  skirtImg,
-  skirtWaistImg,
-  skirtBackPanelImg
-] = await Promise.all([
-  loadImage(outlineSrc),
-  loadImage(shadingSrc),
-  loadImage(legholesSrc),
-  loadImage(meshSrc),
-  loadImage(sleeveSrc),
-  loadImage(gloveSrc),
-  loadImage(bodiceSrc),
-  loadImage(collarSrc),
-  loadImage(skirtSrc),
-  loadImage(skirtWaistSrc),
-  loadImage(skirtBackPanelSrc)
-]);
-
+  const [
+    mannequinOutline,
+    mannequinShading,
+    legholesImg,
+    meshImg,
+    sleeveImg,
+    bodiceImg,
+    collarImg,
+    skirtImg,
+    skirtWaistImg,
+    skirtBackPanelImg,
+    gloveLenImg,
+    gloveHandImg
+  ] = await Promise.all([
+    loadImage(outlineSrc),
+    loadImage(shadingSrc),
+    loadImage(legholesSrc),
+    loadImage(meshSrc),
+    loadImage(sleeveSrc),
+    loadImage(bodiceSrc),
+    loadImage(collarSrc),
+    loadImage(skirtSrc),
+    loadImage(skirtWaistSrc),
+    loadImage(skirtBackPanelSrc),
+    loadImage(gloveLenSrc),
+    loadImage(gloveHandSrc)
+  ]);
 
   if (!mannequinOutline) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -3545,31 +3579,35 @@ const [
     return;
   }
 
+  // Define w, h, and targetH FIRST before using them anywhere!
+  const skirtDy = (skirtObj && skirtObj.offsetY) || 0;
   const w = mannequinOutline.width;
   const h = mannequinOutline.height;
-  if (canvas.width !== w || canvas.height !== h) {
+  const targetH = h + skirtDy;
+
+  if (canvas.width !== w || canvas.height !== targetH) {
     canvas.width = w;
-    canvas.height = h;
+    canvas.height = targetH;
   }
 
-  ctx.clearRect(0, 0, w, h);
-
+  ctx.clearRect(0, 0, w, targetH);
 
   const viewKey = isBack ? "back" : "front";
+  const seeds = MANNEQUIN_SEEDS[viewKey] || MANNEQUIN_SEEDS.front;
+
   const mannequinMask = getInteriorMask(mannequinOutline, `${viewKey}_mannequin`);
   const shadingInfo = getShadingMap(mannequinMask, mannequinShading, w, h, viewKey);
 
-  // Layer 0.5: Back Skirt Panel (behind mannequin legs)
+  // Layer 0.5: Back Skirt Panel (Option B — offset directly on drawImage)
   if (skirtBackPanelImg && skirtObj.id !== "none") {
     const backPanelLayer = renderSheerSkirtOverlay(
-      skirtBackPanelImg,
-      `skirt_backpanel_${viewKey}_${skirtObj.id}`,
-      state.skirtColorHex,
-      shadingInfo
+            skirtBackPanelImg,
+            `skirt_backpanel_${viewKey}_${skirtObj.id}`,
+            state.skirtColorHex,
+            shadingInfo
     );
-    ctx.drawImage(backPanelLayer, 0, 0);
+    ctx.drawImage(backPanelLayer, 0, skirtDy);
   }
-
 
   // Layer 1: Shaded skin fill + plastic highlight + mannequin outline
   const skinFill = applyContourShading(mannequinMask, shadingInfo, state.skinHex, {
@@ -3592,14 +3630,8 @@ const [
 
   ctx.drawImage(mannequinOutline, 0, 0);
 
-  // Enforce rule: if Illusion Mesh is "none", sleeves must also be "none"
-  if (!meshObj || meshObj.id === "none") {
-    state.meshSleeveId = "none";
-  }
-
   // Layer 2A: Illusion Mesh Torso
   if (meshImg && meshObj.id !== "none") {
-    const seeds = MANNEQUIN_SEEDS[viewKey];
     const isSleeveless = !sleeveObj || sleeveObj.id === "none" || !sleeveImg;
 
     const stackImages = [mannequinOutline, legholesImg, meshImg];
@@ -3611,207 +3643,275 @@ const [
     }
 
     const torsoMeshLayer = renderMeshPiece(
-      meshImg,
-      `mesh_torso_${viewKey}_${meshObj.id}_${isSleeveless ? "none" : sleeveObj.id}`,
-      state.meshColorHex,
-      shadingInfo,
-      mannequinMask,
-      {
-        images: stackImages,
-        visibleSeams,
-        seedPoints: [seeds.chest, seeds.stomach]
-      }
+            meshImg,
+            `mesh_torso_${viewKey}_${meshObj.id}_${isSleeveless ? "none" : sleeveObj.id}`,
+            state.meshColorHex,
+            shadingInfo,
+            mannequinMask,
+            {
+              images: stackImages,
+              visibleSeams,
+              seedPoints: [seeds.chest, seeds.stomach]
+            }
     );
     ctx.drawImage(torsoMeshLayer, 0, 0);
 
     // Layer 2B: Mesh Sleeves (independent color via state.sleeveColorHex)
     if (!isSleeveless) {
       const sleeveMeshLayer = renderMeshPiece(
-        sleeveImg,
-        `mesh_sleeves_${viewKey}_${meshObj.id}_${sleeveObj.id}`,
-        state.sleeveColorHex,
-        shadingInfo,
-        mannequinMask,
-        {
-          images: stackImages,
-          visibleSeams: [sleeveImg],
-          seedPoints: [seeds.leftArm, seeds.rightArm]
-        }
+              sleeveImg,
+              `mesh_sleeves_${viewKey}_${meshObj.id}_${sleeveObj.id}`,
+              state.sleeveColorHex || state.meshColorHex,
+              shadingInfo,
+              mannequinMask,
+              {
+                images: stackImages,
+                visibleSeams: [sleeveImg],
+                seedPoints: [seeds.leftArm, seeds.rightArm]
+              }
       );
       ctx.drawImage(sleeveMeshLayer, 0, 0);
     }
   }
 
+  // Layer 3: Mesh Gloves (Accessories Tab: Length + Hand Style)
+  if (gloveLenImg && gloveLenObj.id !== "none") {
+    const gloveSeeds = [
+      seeds.leftWrist || seeds.leftPalm || [],
+      seeds.rightWrist || seeds.rightPalm || [],
+      ...(seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]]),
+      ...(seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]])
+    ].filter(Boolean);
 
+    const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
+    const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
 
-// Layer 3: Mesh Gloves (Length + Hand Style)
-const gloveLenObj = (DESIGN_LAYERS.gloveLengths || []).find(s => s.id === state.gloveLengthId) || { id: "none" };
-const gloveHandObj = DESIGN_LAYERS.gloveHands.find(h => h.id === state.gloveHandId) || DESIGN_LAYERS.gloveHands[0];
+    const meshGloveLayer = renderMeshPiece(
+            gloveLenImg,
+            `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
+            state.gloveColorHex,
+            shadingInfo,
+            gloveHandObj.unclipped ? null : mannequinMask,
+            {
+              images: stackImages,
+              visibleSeams,
+              seedPoints: gloveSeeds
+            }
+    );
+    ctx.drawImage(meshGloveLayer, 0, 0);
+  }
 
-const gloveLenSrc = gloveLenObj ? (isBack ? gloveLenObj.backSrc : gloveLenObj.src) : null;
-const gloveHandSrc = gloveHandObj ? (isBack ? gloveHandObj.backSrc : gloveHandObj.src) : null;
+  // Layer 4: Opaque Nylon Bodice
+  if (bodiceImg && bodiceObj.id !== "none") {
+    const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal && typeof flipImageHorizontal === "function")
+            ? flipImageHorizontal(bodiceImg)
+            : bodiceImg;
+    const stomachSeed = seeds.stomach || [];
 
-const [gloveLenImg, gloveHandImg] = await Promise.all([
-  loadImage(gloveLenSrc),
-  loadImage(gloveHandSrc)
-]);
+    const bodiceLayer = renderColoredPiece(
+            activeBodiceImg,
+            `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
+            state.bodiceColorHex,
+            state.bodiceFinish,
+            shadingInfo,
+            {
+              images: [mannequinOutline, legholesImg, activeBodiceImg],
+              visibleSeams: [legholesImg, activeBodiceImg],
+              seedPoints: [stomachSeed]
+            },
+            mannequinMask
+    );
+    ctx.drawImage(bodiceLayer, 0, 0);
+  }
 
-if (gloveLenImg && gloveLenObj.id !== "none") {
-  const viewKey = isBack ? "back" : "front";
-  const seeds = MANNEQUIN_SEEDS[viewKey];
+  // Layer 5: Opaque Nylon Collar (Accessories Tab)
+  if (collarImg && collarObj.id !== "none") {
+    const collarSeed = seeds.collar || [];
 
-  const gloveSeeds = [
-    seeds.leftWrist || seeds.leftPalm || [],
-    seeds.rightWrist || seeds.rightPalm ||[],
-    ...(seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]]),
-    ...(seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]])
-  ].filter(Boolean);
+    const collarLayer = renderColoredPiece(
+            collarImg,
+            `collar_${viewKey}_${collarObj.id}`,
+            state.collarColorHex || state.bodiceColorHex,
+            state.collarFinish || state.bodiceFinish,
+            shadingInfo,
+            {
+              images: [mannequinOutline, collarImg],
+              visibleSeams: [collarImg],
+              seedPoints: [collarSeed]
+            },
+            mannequinMask
+    );
+    ctx.drawImage(collarLayer, 0, 0);
+  }
 
-  const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
-  const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
-
-  const meshGloveLayer = renderMeshPiece(
-    gloveLenImg,
-    `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
-    state.gloveColorHex,
-    shadingInfo,
-    gloveHandObj.unclipped ? null : mannequinMask,
-    {
-      images: stackImages,
-      visibleSeams,
-      seedPoints: gloveSeeds
+  // Layer 6: Sheer Mesh Skirt Overlay
+  if (skirtImg && skirtObj.id !== "none") {
+    let activeSkirtImg = skirtImg;
+    if (skirtDy > 0) {
+      const shifted = document.createElement("canvas");
+      shifted.width = w;
+      shifted.height = targetH;
+      shifted.getContext("2d").drawImage(skirtImg, 0, skirtDy);
+      activeSkirtImg = shifted;
     }
-  );
-  ctx.drawImage(meshGloveLayer, 0, 0);
-}
 
+    // Layer 3: Mesh Gloves (Accessories Tab: Length + Hand Style)
+    if (gloveLenImg && gloveLenObj.id !== "none") {
+      const gloveSeeds = [
+        seeds.leftWrist || seeds.leftPalm || [],
+        seeds.rightWrist || seeds.rightPalm || [1015, 1250]
+      ];
+      const leftFingers = seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]];
+      const rightFingers = seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]];
+      gloveSeeds.push(...leftFingers, ...rightFingers);
 
-// Layer 4: Opaque Nylon Bodice
-if (bodiceImg && bodiceObj.id !== "none") {
-  const viewKey = isBack ? "back" : "front";
-  const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal)
-    ? flipImageHorizontal(bodiceImg)
-    : bodiceImg;
-  const stomachSeed = MANNEQUIN_SEEDS[viewKey].stomach || [595,1240];
+      const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
+      const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);
 
-  const bodiceLayer = renderColoredPiece(
-    activeBodiceImg,
-    `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
-    state.bodiceColorHex,
-    state.bodiceFinish,
-    shadingInfo,
-    {
-      images: [mannequinOutline, legholesImg, activeBodiceImg],
-      visibleSeams: [legholesImg, activeBodiceImg],
-      seedPoints: [stomachSeed]
-    },
-    mannequinMask
-  );
-  ctx.drawImage(bodiceLayer, 0, 0);
-}
-
-
-
-      // Layer 5: Opaque Nylon Collar
-if (collarImg) {
-  const viewKey = isBack ? "back" : "front";
-  const collarSeed = MANNEQUIN_SEEDS[viewKey].collar || [580,100];
-
-  const collarLayer = renderColoredPiece(
-    collarImg,
-    `collar_${viewKey}_${meshObj.id}`,
-    state.bodiceColorHex,
-    state.bodiceFinish,
-    shadingInfo,
-    {
-      images: [mannequinOutline, collarImg],
-      visibleSeams: [collarImg],
-      seedPoints: [collarSeed]
-    },
-    mannequinMask
-  );
-  ctx.drawImage(collarLayer, 0, 0);
-}
-
-
-
-      // Layer 6: Sheer Mesh Skirt Overlay
-if (skirtImg && skirtObj.id !== "none") {
-  const viewKey = isBack ? "back" : "front";
-  const skirtSeed = (MANNEQUIN_SEEDS[viewKey] && MANNEQUIN_SEEDS[viewKey].skirt) || [1090, 1020];
-
-  const skirtLayer = renderSheerSkirtOverlay(
-    skirtImg,
-    `skirt_${viewKey}_${skirtWaistObj ? skirtWaistObj.id : "default"}_${skirtObj.id}`,
-    state.skirtColorHex,
-    shadingInfo,
-    skirtWaistImg
-      ? {
-          images: [skirtWaistImg, skirtImg],
-          visibleSeams: [skirtWaistImg, skirtImg],
-          seedPoints: [skirtSeed]
-        }
-      : null
-  );
-  ctx.drawImage(skirtLayer, 0, 0);
-}
-
-
-      // Layer 7: Placed Rhinestones / Crystals (Active View Only)
-      const activeStones = getActiveStones();
-      if (activeStones.length > 0) {
-        activeStones.forEach(stone => drawCrystal(ctx, stone));
-      }
-
-const totalStoneCount = state.frontStones.length + state.backStones.length;
-const parts = [
-  isBack ? "Back View" : "Front View",
-  meshObj && meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
-  bodiceObj && bodiceObj.id !== "none"
-    ? `${isBack && backBodiceObj ? backBodiceObj.label : bodiceObj.label} (${state.bodiceColorName})`
-    : "No Bodice",
-  skirtObj && skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
-  gloveObj && gloveObj.id !== "none" ? `${gloveObj.label} Gloves (${state.gloveColorName})` : null,
-  totalStoneCount > 0 ? `${totalStoneCount} Crystal${totalStoneCount === 1 ? "" : "s"}` : null
-].filter(Boolean);
-
-
-      statusNote.textContent = parts.join(" • ");
-
-      // Update Section Header Badges
-      const skinBadge = document.getElementById("skinBadge");
-      if (skinBadge) skinBadge.textContent = state.skinHex.toUpperCase();
-
-      const stoneBadge = document.getElementById("stoneBadge");
-      if (stoneBadge) {
-        stoneBadge.textContent = `${totalStoneCount} stone${totalStoneCount === 1 ? "" : "s"}`;
-        stoneBadge.classList.toggle("is-none", totalStoneCount === 0);
-      }
-
-      // Update Preview Color Chips
-      const meshChip = document.getElementById("meshColorChip");
-      if (meshChip) meshChip.style.background = state.meshColorHex;
-
-      const bodiceChip = document.getElementById("bodiceColorChip");
-      if (bodiceChip) {
-        bodiceChip.style.background = state.bodiceFinish === "foil"
-          ? `linear-gradient(135deg, ${state.bodiceColorHex} 0%, #ffffff 48%, ${state.bodiceColorHex} 100%)`
-          : state.bodiceColorHex;
-      }
-
-        const sleeveChip = document.getElementById("sleeveColorChip");
-  if (sleeveChip) sleeveChip.style.background = state.sleeveColorHex;
-
-      const skirtChip = document.getElementById("skirtColorChip");
-      if (skirtChip) skirtChip.style.background = state.skirtColorHex;
-
-      const gloveChip = document.getElementById("gloveColorChip");
-      if (gloveChip) gloveChip.style.background = state.gloveColorHex;
-
-      if (typeof updateMaterialsSummary === "function") {
-        updateMaterialsSummary();
-      }
+      const meshGloveLayer = renderMeshPiece(
+              gloveLenImg,
+              `glove_${viewKey}_${gloveLenObj.id}_${gloveHandObj.id}`,
+              state.gloveColorHex,
+              shadingInfo,
+              gloveHandObj.unclipped ? null : mannequinMask,
+              {
+                images: stackImages,
+                visibleSeams,
+                seedPoints: gloveSeeds
+              }
+      );
+      ctx.drawImage(meshGloveLayer, 0, 0);
     }
+
+    // Layer 4: Opaque Nylon Bodice
+    if (bodiceImg && bodiceObj.id !== "none") {
+      const activeBodiceImg = (isBack && backBodiceObj && backBodiceObj.flipHorizontal && typeof flipImageHorizontal === "function")
+              ? flipImageHorizontal(bodiceImg)
+              : bodiceImg;
+      const stomachSeed = seeds.stomach || [];
+
+      const bodiceLayer = renderColoredPiece(
+              activeBodiceImg,
+              `bodice_${viewKey}_${isBack && backBodiceObj ? backBodiceObj.id : bodiceObj.id}`,
+              state.bodiceColorHex,
+              state.bodiceFinish,
+              shadingInfo,
+              {
+                images: [mannequinOutline, legholesImg, activeBodiceImg],
+                visibleSeams: [legholesImg, activeBodiceImg],
+                seedPoints: [stomachSeed]
+              },
+              mannequinMask
+      );
+      ctx.drawImage(bodiceLayer, 0, 0);
+    }
+
+    // Layer 5: Opaque Nylon Collar (Accessories Tab)
+    if (collarImg && collarObj.id !== "none") {
+      const collarSeed = seeds.collar || [];
+
+      const collarLayer = renderColoredPiece(
+              collarImg,
+              `collar_${viewKey}_${collarObj.id}`,
+              state.collarColorHex || state.bodiceColorHex,
+              state.collarFinish || state.bodiceFinish,
+              shadingInfo,
+              {
+                images: [mannequinOutline, collarImg],
+                visibleSeams: [collarImg],
+                seedPoints: [collarSeed]
+              },
+              mannequinMask
+      );
+      ctx.drawImage(collarLayer, 0, 0);
+    }
+
+    // Layer 6: Sheer Mesh Skirt Overlay
+    if (skirtImg && skirtObj.id !== "none") {
+      let activeSkirtImg = skirtImg;
+      if (skirtDy > 0) {
+        const shifted = document.createElement("canvas");
+        shifted.width = w;
+        shifted.height = targetH;
+        shifted.getContext("2d").drawImage(skirtImg, 0, skirtDy);
+        activeSkirtImg = shifted;
+      }
+
+      const skirtSeed = seeds.skirt || [];
+      const skirtLayer = renderSheerSkirtOverlay(
+              activeSkirtImg,
+              `skirt_${viewKey}_${skirtWaistObj ? skirtWaistObj.id : "default"}_${skirtObj.id}`,
+              state.skirtColorHex,
+              shadingInfo,
+              skirtWaistImg
+                      ? {
+                        images: [skirtWaistImg, activeSkirtImg],
+                        visibleSeams: [skirtWaistImg, activeSkirtImg],
+                        seedPoints: [skirtSeed]
+                      }
+                      : null
+      );
+      ctx.drawImage(skirtLayer, 0, 0);
+    }
+
+    // Layer 7: Placed Rhinestones / Crystals (Active View Only)
+    const activeStones = getActiveStones();
+    if (activeStones.length > 0) {
+      activeStones.forEach(stone => drawCrystal(ctx, stone));
+    }
+
+    const totalStoneCount = state.frontStones.length + state.backStones.length;
+    const parts = [
+      isBack ? "Back View" : "Front View",
+      bodiceObj && bodiceObj.id !== "none"
+              ? `${isBack && backBodiceObj ? backBodiceObj.label : bodiceObj.label} (${state.bodiceColorName})`
+              : "No Bodice",
+      meshObj && meshObj.id !== "none" ? `${meshObj.label} Mesh (${state.meshColorName})` : "No Mesh",
+      sleeveObj && sleeveObj.id !== "none" ? `${sleeveObj.label} (${state.sleeveColorName})` : null,
+      skirtObj && skirtObj.id !== "none" ? `${skirtObj.label} Skirt (${state.skirtColorName})` : null,
+      gloveLenObj && gloveLenObj.id !== "none" ? `${gloveLenObj.label} Gloves (${state.gloveColorName})` : null,
+      totalStoneCount > 0 ? `${totalStoneCount} Crystal${totalStoneCount === 1 ? "" : "s"}` : null
+    ].filter(Boolean);
+
+    statusNote.textContent = parts.join(" • ");
+
+    // Update Section Header Badges
+    const skinBadge = document.getElementById("skinBadge");
+    if (skinBadge) skinBadge.textContent = state.skinHex.toUpperCase();
+
+    const stoneBadge = document.getElementById("stoneBadge");
+    if (stoneBadge) {
+      stoneBadge.textContent = `${totalStoneCount} stone${totalStoneCount === 1 ? "" : "s"}`;
+      stoneBadge.classList.toggle("is-none", totalStoneCount === 0);
+    }
+
+    // Update Preview Color Chips
+    const meshChip = document.getElementById("meshColorChip");
+    if (meshChip) meshChip.style.background = state.meshColorHex;
+
+    const sleeveChip = document.getElementById("sleeveColorChip");
+    if (sleeveChip) sleeveChip.style.background = state.sleeveColorHex;
+
+    const bodiceChip = document.getElementById("bodiceColorChip");
+    if (bodiceChip) {
+      bodiceChip.style.background = state.bodiceFinish === "foil"
+              ? `linear-gradient(135deg, ${state.bodiceColorHex} 0%, #ffffff 48%, ${state.bodiceColorHex} 100%)`
+              : state.bodiceColorHex;
+    }
+
+    const skirtChip = document.getElementById("skirtColorChip");
+    if (skirtChip) skirtChip.style.background = state.skirtColorHex;
+
+    const gloveChip = document.getElementById("gloveColorChip");
+    if (gloveChip) gloveChip.style.background = state.gloveColorHex;
+
+    if (typeof updateMaterialsSummary === "function") {
+      updateMaterialsSummary();
+    }
+  }
+}
+
+
 
 
 
@@ -3929,13 +4029,6 @@ function buildIconStrip(containerId, items, stateKey) {
     strip.appendChild(card);
   });
 }
-
-
-
-
-
-
-
 
 
     async function populateCompositeThumbnails(stripId, items, baseLayers = []) {

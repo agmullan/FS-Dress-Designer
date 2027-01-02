@@ -2547,7 +2547,9 @@ const MANNEQUIN_SEEDS = {
     skirt: [602,1401],
     leftWrist:[],
     rightWrist:[],
-    stomach:[595,1240]
+    stomach:[595,1240],
+    leftFingers: [[197, 1500], [261, 1537],[215,1506]],   // Replace with your 3 left-hand curled finger [x, y] points
+    rightFingers: [[1015, 1483], [951, 1527],[996,1496]],
   },
   back: {
     chest:[600, 1200],    // Dead-center upper/mid back
@@ -3518,10 +3520,14 @@ if (gloveLenImg || gloveHandImg) {
   const seeds = MANNEQUIN_SEEDS[viewKey];
 
   // For Option 2 (Cuff-to-Hand gloves): palm/wrist seeds fill from the cuff line down to the fingers/bell hem
-  const gloveSeeds = [
-    seeds.leftPalm ||[187,1250],
-    seeds.rightPalm || [1015, 1250]
-  ];
+const gloveSeeds = [
+  seeds.leftPalm ||[187,1250],
+  seeds.rightPalm ||[1015, 1250],
+  ...(seeds.leftFingers || [[196, 1500], [250, 1544], [215, 1506]]),
+  ...(seeds.rightFingers || [[1015, 1483], [951, 1527], [996, 1496]])
+].filter(Boolean);
+
+
 
   const stackImages = [mannequinOutline, gloveLenImg, gloveHandImg].filter(Boolean);
   const visibleSeams = [gloveLenImg, gloveHandImg].filter(Boolean);

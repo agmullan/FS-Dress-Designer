@@ -2087,6 +2087,20 @@ collars: [
     };
 
 
+const SLEEVE_REACH_LEVEL = {
+  none: 0,
+  short: 1,
+  half: 2,
+  threequarter: 3,
+  long: 4
+};
+
+const GLOVE_START_LEVEL = {
+  none: 99,
+  long: 1,   // Bicep height — requires sleeveless (0)
+  medium: 2, // Elbow height — requires sleeveless (0) or short sleeve (1)
+  short: 3   // Forearm height — requires sleeveless (0), short (1), or half sleeve (2)
+};
 
     // =========================================================================
     // 2. POWER MESH COLLECTIONS
@@ -2626,6 +2640,32 @@ function syncMeshOptionsForBodice() {
     ]);
   }
 }
+
+function syncGloveOptionsForSleeves() {
+  const effectiveSleeve = (!state.meshId || state.meshId === "none") ? "none" : (state.meshSleeveId || "none");
+  const sleeveReach = SLEEVE_REACH_LEVEL[effectiveSleeve] ?? 0;
+
+  // Enforce at least 1 level of gap (gloveStartLevel must be strictly greater than sleeveReach)
+  const currentGloveStart = GLOVE_START_LEVEL[state.gloveLengthId] ?? 99;
+  if (state.gloveLengthId !== "none" && currentGloveStart <= sleeveReach) {
+    state.gloveLengthId = "none";
+  }
+
+  // Filter the Gloves length strip so only glove lengths with a gap remain
+  const validGloves = (DESIGN_LAYERS.gloveLengths || []).filter(g => {
+    if (g.id === "none" || g.isNone) return true;
+    return (GLOVE_START_LEVEL[g.id] ?? 99) > sleeveReach;
+  });
+
+  buildIconStrip("gloveLengthStrip", validGloves, "gloveLengthId");
+  if (typeof populateCompositeThumbnails === "function") {
+    populateCompositeThumbnails("gloveLengthStrip", validGloves, [
+      DESIGN_LAYERS.mannequinOutline
+    ]);
+  }
+}
+
+
 
 function getMeshSeamConfig(isBack, meshObj, sleeveObj) {
   const viewKey = isBack ? "back" : "front";
@@ -3433,9 +3473,11 @@ async function renderDress() {
   const ctx = canvas.getContext("2d");
   const statusNote = document.getElementById("statusNote");
 
-  if (state.meshId === "none") {
-  state.meshSleeveId = "none";
-}
+  const sleeveReach = SLEEVE_REACH_LEVEL[state.meshSleeveId] ?? 0;
+  if (state.gloveLengthId !== "none" && (GLOVE_START_LEVEL[state.gloveLengthId] ?? 99) <= sleeveReach) {
+    state.gloveLengthId = "none";
+  }
+
 
 
   const meshObj = DESIGN_LAYERS.meshNecklines.find(m => m.id === state.meshId) || { id: "none" };
@@ -3865,13 +3907,20 @@ function buildIconStrip(containerId, items, stateKey) {
       strip.querySelectorAll(".icon-card").forEach(c => c.classList.remove("active"));
       card.classList.add("active");
 
-      // Sync dependent strips whenever Bodice, Mesh, or Skirt changes
-if (
-  (stateKey === "bodiceId" || stateKey === "meshId" || stateKey === "skirtId" || stateKey === "gloveLengthId") &&
-  typeof window.syncAllUIState === "function"
-) {
-  window.syncAllUIState();
-}
+      // Sync dependent strips whenever Bodice, Mesh, Sleeve, Skirt, or Glove Length changes
+      if (
+        (
+          stateKey === "bodiceId" ||
+          stateKey === "meshId" ||
+          stateKey === "meshSleeveId" ||
+          stateKey === "skirtId" ||
+          stateKey === "gloveLengthId"
+        ) &&
+        typeof window.syncAllUIState === "function"
+      ) {
+        window.syncAllUIState();
+      }
+
 
 
       renderDress();
@@ -5061,9 +5110,12 @@ function syncAllUIState() {
     syncMeshOptionsForBodice();
   }
 
-  const hasMesh = state.meshId && state.meshId !== "none";
+   const hasMesh = state.meshId && state.meshId !== "none";
   if (!hasMesh) {
     state.meshSleeveId = "none";
+  }
+  if (typeof syncGloveOptionsForSleeves === "function") {
+    syncGloveOptionsForSleeves();
   }
 
   // Enable/disable Sleeves section based on whether Illusion Mesh is active
@@ -5184,14 +5236,20 @@ if (randomizeBtn && !randomizeBtn.dataset.bound) {
     // 3. Optional Collar (25% chance)
     state.collarId = (DESIGN_LAYERS.collars && Math.random() < 0.25) ? "highneck_collar" : "none";
 
-    // 4. Gloves (35% chance)
-if (Math.random() < 0.35) {
-  state.gloveLengthId = pickActive(DESIGN_LAYERS.gloveLengths).id;
-  state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
-} else {
-  state.gloveLengthId = "none";
-  state.gloveHandId = "none";
-}
+    // 4. Gloves (35% chance, filtered to keep at least 1 level of gap from sleeves)
+    const activeSleeveReach = SLEEVE_REACH_LEVEL[state.meshSleeveId] ?? 0;
+    const allowedRandomGloves = DESIGN_LAYERS.gloveLengths.filter(
+      g => g.id !== "none" && !g.isNone && (GLOVE_START_LEVEL[g.id] ?? 99) > activeSleeveReach
+    );
+
+    if (allowedRandomGloves.length > 0 && Math.random() < 0.35) {
+      state.gloveLengthId = pick(allowedRandomGloves).id;
+      state.gloveHandId = pick(DESIGN_LAYERS.gloveHands).id;
+    } else {
+      state.gloveLengthId = "none";
+      state.gloveHandId = "none";
+    }
+
 
 
     // 5. Skirt Hem + Waistline
